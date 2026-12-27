@@ -4057,21 +4057,80 @@ function announceRoundWin(winner,scoreKnown,override){
  b.classList.add("show");
  return true;
 }
-/* Vs Computer: the robot chooses its OWN pen, at random from the
+/* ---- Rival colour: random, but CLEARLY a different colour ----
+   The rival must never turn up in the player's colour family —
+   same-colour pens facing each other read as a copy, not a rival.
+   A pen's colour signature is its body (c1), cap/grip (c2) and its
+   main aura colour. Two pens clash when any chromatic colour
+   (saturation at least .20 — pale greys have no real hue to clash)
+   of one sits within 55 degrees of hue of any chromatic colour of
+   the other (player blue -> no blue/cyan/teal rival; player red ->
+   no red/pink/orange rival; the aura counts too, so the attack
+   effects differ as visibly as the bodies). Near-white bodies clash
+   with near-white bodies (likewise near-black), and grey/silver/
+   white/black pens only pair across a big lightness gap (white vs
+   black and silver vs blue yes, silver vs mist-grey no). Every
+   player pen still keeps a wide pool of eligible rivals across the
+   whole collection, so the pick stays properly random. */
+var penColourCache={};
+function penColourProfile(skin){
+ var p=penColourCache[skin.id];if(p)return p;
+ var au=AURA[skin.id],cols=[skin.c1,skin.c2];
+ if(au&&au.c&&au.c[0])cols.push(au.c[0]);
+ p={cols:cols.map(function(hex){var a=hexHsl(hex);return{h:a[0],s:a[1],l:a[2]}}),
+    body:hexHsl(skin.c1),cap:hexHsl(skin.c2)};
+ p.neutral=Math.max(p.body[1],p.cap[1])<.30;
+ p.light=(p.body[2]+p.cap[2])/2;
+ return penColourCache[skin.id]=p;
+}
+function hueDist(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d}
+function penColourClash(a,b){
+ if(!a||!b||a.id===b.id)return true;
+ var pa=penColourProfile(a),pb=penColourProfile(b),i,j;
+ if(pa.body[2]>=.90&&pb.body[2]>=.90&&pa.body[1]<=.40&&pb.body[1]<=.40)return true;
+ if(pa.body[2]<=.14&&pb.body[2]<=.14&&pa.body[1]<=.40&&pb.body[1]<=.40)return true;
+ if(pa.neutral&&pb.neutral&&Math.abs(pa.light-pb.light)<.42)return true;
+ for(i=0;i<pa.cols.length;i++)for(j=0;j<pb.cols.length;j++){
+  var ca=pa.cols[i],cb=pb.cols[j];
+  if(ca.s>=.20&&cb.s>=.20&&hueDist(ca.h,cb.h)<55)return true;
+ }
+ return false;
+}
+function differentColourPens(avoidId,excludeId){
+ var avoid=skinById(avoidId),pool=[];
+ for(var i=0;i<SKINS.length;i++){
+  var s=SKINS[i];
+  if(s.id===avoidId||s.id===excludeId)continue;
+  if(!penColourClash(avoid,s))pool.push(s.id);
+ }
+ return pool;
+}
+/* Uniform random pick from the different-colour pool. With a seed
+   text the pick is stable for that seed instead (used for the
+   auto-assigned online guest pen, so a reconnect keeps its pen). */
+function pickDifferentColourPen(avoidId,excludeId,seedText){
+ var pool=differentColourPens(avoidId,excludeId);
+ if(!pool.length)pool=differentColourPens(avoidId,"");
+ if(!pool.length)return avoidId==="red"?"blue":"red";
+ if(seedText){var h=0;
+  for(var i=0;i<seedText.length;i++)h=(h*31+seedText.charCodeAt(i))%1000003;
+  return pool[h%pool.length]}
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+/* Vs Computer: the rival chooses its OWN pen, at random from the
    whole 122-pen collection (Bangladesh / world / fantasy alike), at
    the start of every match, every round and every rematch — never a
-   copy of the player's pen and never the pen it used last round
+   copy of the player's pen, never the player's colour family (see
+   penColourClash above) and never the pen it used last round
    (lastRobotPen is remembered across matches and menu trips, so a
    fresh match cannot repeat the previous round's pick either). The
-   robot pen then fights with its own shape, power and aura;
-   difficulty still controls only how well the robot aims/powers its
+   rival pen then fights with its own shape, power and aura;
+   difficulty still controls only how well the rival aims/powers its
    shots. The pick lives in memory only: the player's saved P2 choice
    is restored for the menu / 2 Players / online, and the player's
    own pen is never touched. */
 function randomBotPen(){
- var prev=G.lastRobotPen||"",pick=prev,tries=0;
- while((pick===prev||pick===G.skin[0])&&tries++<80)
-  pick=SKINS[Math.floor(Math.random()*SKINS.length)].id;
+ var pick=pickDifferentColourPen(G.skin[0],G.lastRobotPen||"");
  G.skin[1]=pick;G.lastRobotPen=pick;
  return pick;
 }
@@ -4207,7 +4266,10 @@ function startMatch(mode){
  if(mode==="ai"){G.names=["Player 1","Rival"];G.char=autoChars(true);randomBotPen();} /* robot picks its own pen */
  else if(mode==="2p"){G.names=["Player 1","Player 2"];
   G.char=autoChars(false);
-  G.skin[1]=(save.skin&&save.skin[1])||"red";}
+  /* P2's saved pick is theirs and stays; only a missing pick is
+     auto-assigned, and then in a clearly different colour to P1 */
+  G.skin[1]=(save.skin&&save.skin[1])||
+   pickDifferentColourPen(G.skin[0],"",save.clientId);}
  else if(mode==="online-host"){G.char=autoChars(false)} /* fresh pair, synced to the friend below */
  resetPens();G.phase="aim";G.cooldown=.12;G.readyFight=1.15;
  aimAtOpponent(0);hideBanner();
@@ -5309,7 +5371,8 @@ function showMenu(){
  $("leaveOv").classList.remove("open");netNotice("");
  G.mode="ai";G.names=["Player 1","Rival"];G.char=autoChars(true);
  /* drop the bot's random pen — menu shows the player's saved P2 pick */
- G.skin[1]=(save.skin&&save.skin[1])||"red";
+ G.skin[1]=(save.skin&&save.skin[1])||
+  pickDifferentColourPen(G.skin[0],"",save.clientId);
  resetPens();G.phase="aim";G.scores=[0,0];G.turn=0;
  $("menu").classList.add("open");$("pauseOv").classList.remove("open");
  $("winnerOv").classList.remove("open");$("onlineOv").classList.remove("open");
@@ -6086,7 +6149,13 @@ function joinRoom(rawCode){
     welcome snapshot syncs the real one */
  G.animal2=ANIMALS[clamp(save.animal|0,0,ANIMALS.length-1)];
  G.char=autoChars(false);
- if(G.skin[0]!=="blue")G.skin[1]=G.skin[0];else G.skin[1]="red";
+ /* the guest pen is the player's own menu pick and stays their
+    choice; only the untouched default blue pen is swapped for a
+    stable different-colour pen, so two default setups never meet
+    as blue vs blue (and a reconnect keeps the same guest pen) */
+ G.skin[1]=G.skin[0]==="mhischoolblue"
+  ?pickDifferentColourPen("mhischoolblue","",save.clientId)
+  :G.skin[0];
  G.mode="online-guest";G.names=["Player 1","Player 2"];
  G.scores=[0,0];resetPens();G.phase="aim";
  startTransports();
@@ -6312,6 +6381,7 @@ resize();refreshMenuStats();buildPenRow();buildEnvRow();syncSegs();updateHUD(tru
 requestAnimationFrame(frame);
 /* test hooks (used for automated play-testing) */
 window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,startMatch:startMatch,nextRound:nextRound,randomBotPen:randomBotPen,
+ penColourClash:penColourClash,differentColourPens:differentColourPens,pickDifferentColourPen:pickDifferentColourPen,
  showRobotReveal:showRobotReveal,hideRobotReveal:hideRobotReveal,skipRobotReveal:skipRobotReveal,requestShoot:requestShoot,
  applyShot:applyShot,createRoom:createRoom,joinRoom:joinRoom,showMenu:showMenu,openOnline:openOnline,
  buildPenRow:buildPenRow,buildEnvRow:buildEnvRow,save:save,parseRoomCode:parseRoomCode,
