@@ -18,39 +18,44 @@ button{font-family:inherit;cursor:pointer;border:0;min-height:40px;touch-action:
 button:disabled{opacity:.45;cursor:not-allowed}
 #app{position:relative;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#2b1a10,#170d07)}
 /* ---------- HUD ---------- */
-#hud{display:flex;align-items:center;gap:7px;padding:7px 10px;background:linear-gradient(180deg,rgba(43,26,16,.95),rgba(43,26,16,.85));color:#fff;z-index:5}
+#hud{display:flex;align-items:center;gap:6px;padding:5px 8px;background:linear-gradient(180deg,rgba(43,26,16,.95),rgba(43,26,16,.85));color:#fff;z-index:5}
 /* one clear central scoreboard: YOU 3 — 0 FRIEND, each side tinted
    with its own pen colour so points are never ambiguous */
 #scoreboard{flex:1 1 auto;display:flex;align-items:stretch;justify-content:center;min-width:0}
-#scoreboardInner{display:flex;align-items:center;gap:2px;width:min(560px,100%);background:rgba(0,0,0,.34);
- border:1.5px solid rgba(255,226,180,.32);border-radius:18px;padding:4px 6px;
+#scoreboardInner{display:flex;align-items:center;gap:2px;width:min(470px,100%);background:rgba(0,0,0,.34);
+ border:1.5px solid rgba(255,226,180,.32);border-radius:15px;padding:3px 5px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.35);max-width:100%}
-.pcard{--side:#42a5f5;flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:7px;border-radius:14px;
- padding:3px 9px 3px 5px;min-width:0;border:2px solid transparent;
+.pcard{--side:#42a5f5;flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:6px;border-radius:12px;
+ padding:2px 8px 2px 4px;min-width:0;border:2px solid transparent;
  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
  box-shadow:inset 0 -3px 0 var(--side);transition:box-shadow .25s,background .25s,border-color .25s}
-#card1{padding:3px 5px 3px 9px;text-align:right;justify-content:flex-start}
+#card1{padding:2px 4px 2px 8px;text-align:right;justify-content:flex-start}
 .avatar svg{display:block}
+.pcard.turn .avatar{animation:avBounce .62s ease-in-out infinite alternate}
+.avatar.talk{animation:avTalk .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes avBounce{from{transform:translateY(0)}to{transform:translateY(-3px) scale(1.07)}}
+@keyframes avTalk{35%{transform:scale(1.28) rotate(-6deg)}70%{transform:scale(1.1) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.pcard.turn .avatar,.avatar.talk{animation:none}}
 .pcard.turn{border-color:#ffd54f;background:linear-gradient(180deg,rgba(255,213,79,.34),rgba(255,213,79,.14));
  box-shadow:inset 0 -3px 0 var(--side),0 0 0 1.5px rgba(255,213,79,.65),0 4px 16px rgba(0,0,0,.35)}
-.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#fff;flex:none;
- box-shadow:inset 0 -3px 6px rgba(0,0,0,.15),0 0 0 2.5px var(--side)}
+.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#fff;flex:none;
+ box-shadow:inset 0 -3px 6px rgba(0,0,0,.15),0 0 0 2px var(--side)}
 .pinfo{min-width:0;line-height:1.12}
-.pname{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:15px;letter-spacing:.6px;
+.pname{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.6px;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 5px rgba(0,0,0,.5)}
-.pchip{font-size:10.5px;font-weight:800;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip{font-size:10px;font-weight:800;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pchip .ready{color:#8dff9a}.pchip .cool{color:#ffc4c4}
-.score{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-size:31px;font-weight:700;min-width:30px;
+.score{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-size:26px;font-weight:700;min-width:26px;
  text-align:center;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 14px var(--side)}
 .sbMid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3px;flex:none}
-.sbDash{font-family:Fredoka,system-ui,sans-serif;font-size:22px;font-weight:700;color:#ffe2b8;line-height:1}
+.sbDash{font-family:Fredoka,system-ui,sans-serif;font-size:18px;font-weight:700;color:#ffe2b8;line-height:1}
 #turnPill{display:none}
 #netPill{display:none;font-size:9.5px;font-weight:800;color:#bff3d8;white-space:nowrap;line-height:1.25}
-.iconBtn{width:43px;height:43px;border-radius:13px;background:rgba(255,255,255,.15);color:#fff;font-size:20px;flex:none;display:grid;place-items:center;
+.iconBtn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.15);color:#fff;font-size:18px;flex:none;display:grid;place-items:center;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .iconBtn:active{transform:scale(.93)}
 .iconBtn.open{background:#ffd54f}
-#exitBtn{width:auto;padding:0 12px;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;
+#exitBtn{width:auto;padding:0 10px;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;
  background:linear-gradient(180deg,rgba(255,112,67,.85),rgba(216,67,21,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 rgba(0,0,0,.35)}
 /* ---------- Stage ---------- */
 #stage{position:relative;flex:1;min-height:0}
@@ -190,16 +195,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:rgba(20,40,38,.94);color:#fff;font-weight:900;font-size:14px;padding:10px 18px;
  border-radius:99px;opacity:0;pointer-events:none;transition:all .25s;z-index:21;max-width:92%;text-align:center}
 #netNotice.show{opacity:1;transform:translateX(-50%)}
-#winnerCat{font-size:74px;line-height:1.1;animation:winBounce .7s ease-in-out infinite alternate}
-#winnerCat img{width:min(300px,76vw);height:auto;display:block;margin:2px auto}
+#winnerCat{font-size:54px;line-height:1.1;animation:winBounce .7s ease-in-out infinite alternate}
+#winnerCat img{width:min(230px,66vw);height:auto;display:block;margin:2px auto}
 #winnerCat svg{display:block;margin:0 auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.3))}
-#winnerTitle{font-size:clamp(38px,10vw,56px);font-weight:900;letter-spacing:.5px;margin:4px 0 2px;
+#winnerTitle{font-size:clamp(34px,9vw,48px);font-weight:900;letter-spacing:.5px;margin:4px 0 2px;
  background:linear-gradient(180deg,#ffb300,#e65100);-webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 2px 0 rgba(255,255,255,.6))}
 #winnerOv.open .panel{animation:winPop2 .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes winPop2{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes winBounce{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg) scale(1.06)}}
-#winnerScore{font-size:34px;font-weight:900;letter-spacing:2px}
+#winnerScore{font-size:30px;font-weight:900;letter-spacing:2px}
 /* online */
 .roomCode{font-size:36px;font-weight:900;letter-spacing:3px;background:#e0f2f1;border:2.5px dashed #26a69a;border-radius:16px;padding:10px;margin:10px 0;color:#004d40;user-select:all}
 .statusLine{font-weight:900;font-size:14px;margin:6px 0}
@@ -207,42 +212,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #joinInput{width:100%;font-size:22px;font-weight:900;text-align:center;letter-spacing:2px;text-transform:uppercase;padding:13px;border:2.5px solid #b0bec5;border-radius:15px;outline:none;font-family:inherit}
 #joinInput:focus{border-color:#26a69a}
 .lobbyPlayers{display:flex;gap:9px;margin:12px 0}
-.lobbyP{flex:1;background:#f1f8f7;border-radius:15px;padding:10px 6px;font-weight:800;font-size:13px}
-.lobbyP .av{font-size:34px;display:block}
+.lobbyP{flex:1;background:#f1f8f7;border-radius:13px;padding:7px 6px;font-weight:800;font-size:12.5px}
+.lobbyP .av{font-size:25px;display:block;line-height:1.15}
 .lobbyP .rd{font-size:11px;color:#78909c}.lobbyP .rd.on{color:#00a152}
 #inviteText{width:100%;height:64px;border-radius:12px;border:1.5px solid #cfd8dc;padding:8px;font-family:inherit;font-size:12px;resize:none;display:none;margin-top:8px}
 .warn{font-size:11px;color:#8d6e63;font-weight:700}
 .topBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .topBtns .bigBtn{margin:0}
-/* character markers at the board corners: whose pen is whose,
-   ringed in the pen colour; the turn character bounces/glows */
-.charMark{--side:#42a5f5;position:absolute;z-index:3;pointer-events:none;text-align:center;
- bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-#charMark0{left:10px}#charMark1{right:10px}
-.cmFace{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.94);
- border:3.5px solid var(--side);box-shadow:0 8px 20px rgba(0,0,0,.4);
- display:grid;place-items:center;margin:0 auto;transition:box-shadow .25s}
-.cmFace svg{display:block}
-.cmLab{display:inline-block;margin-top:3px;background:rgba(20,12,6,.82);color:#fff;
- font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.6px;
- padding:2.5px 10px;border-radius:99px;box-shadow:inset 0 -2.5px 0 var(--side)}
-.charMark.turn .cmFace{animation:cmBounce .62s ease-in-out infinite alternate;
- box-shadow:0 0 0 3px rgba(255,213,79,.9),0 0 22px var(--side),0 10px 22px rgba(0,0,0,.45)}
-.charMark.talk .cmFace{animation:cmTalk .45s cubic-bezier(.2,1.8,.4,1)}
-@keyframes cmBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-7px) scale(1.07) rotate(-2deg)}}
-@keyframes cmTalk{35%{transform:scale(1.22) rotate(-5deg)}70%{transform:scale(1.08) rotate(4deg)}}
-@media (max-width:640px){.cmFace{width:47px;height:47px}.cmLab{font-size:10px;padding:2px 8px}}
-@media (prefers-reduced-motion:reduce){.charMark.turn .cmFace,.charMark.talk .cmFace{animation:none}}
-/* character picker on the pen step */
-#charRowWrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 9px}
-#charRowLab{font-weight:900;font-size:12.5px;color:#ffe9c4;white-space:nowrap;letter-spacing:.4px}
-#charRow{display:flex;gap:6px;flex-wrap:wrap}
-#charRow button{width:42px;height:42px;min-height:42px;border-radius:50%;background:rgba(255,255,255,.94);
- border:3px solid transparent;display:grid;place-items:center;padding:0;
- box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .13s,border-color .15s}
-#charRow button:active{transform:scale(.9)}
-#charRow button.sel{border-color:#ffd54f;box-shadow:0 0 0 2px rgba(255,213,79,.6),0 4px 12px rgba(0,0,0,.4);transform:scale(1.1)}
-#charRow button svg{display:block;pointer-events:none}
 /* emoji + message panel (all modes) */
 #chatPanel{position:absolute;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  z-index:8;width:min(318px,calc(100vw - 20px));background:linear-gradient(180deg,#fffefa,#ffefd2);
@@ -274,16 +250,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
  /* phone: scoreboard gets its own full-width row (names never
     truncate), buttons sit on a second row — emoji/message left,
     pause/exit right */
- #hud{flex-wrap:wrap;gap:6px 7px;padding:7px 10px 8px}
+ #hud{flex-wrap:wrap;gap:4px 6px;padding:5px 8px 6px}
  #scoreboard{flex:1 1 100%;order:1}
  #emojiBtn{order:2}#chatBtn{order:3;margin-right:auto}
  #pauseBtn{order:4}#exitBtn{order:5}
- .pcard{gap:7px;padding:3px 10px 3px 5px}#card1{padding:3px 5px 3px 10px}
- .avatar{width:33px;height:33px;font-size:19px}
- .pname{font-size:13.5px;letter-spacing:.2px}.pchip{font-size:10.5px}
- .score{font-size:30px;min-width:28px}.sbDash{font-size:21px}
- .iconBtn{width:42px;height:40px;font-size:19px;border-radius:12px}
- #exitBtn{padding:0 13px;font-size:13.5px}
+ .pcard{gap:6px;padding:2px 9px 2px 4px}#card1{padding:2px 4px 2px 9px}
+ .avatar{width:26px;height:26px;font-size:15px}
+ .pname{font-size:13px;letter-spacing:.2px}.pchip{font-size:10px}
+ .score{font-size:25px;min-width:24px}.sbDash{font-size:18px}
+ .iconBtn{width:40px;height:36px;font-size:18px;border-radius:11px}
+ #exitBtn{padding:0 11px;font-size:13px}
  .pwname{display:none}
  .sectNote{display:none}
  .modeGrid{grid-template-columns:1fr 1fr 1fr;gap:7px}.modeBtn{font-size:13.5px;padding:11px 4px}.modeBtn .big{font-size:22px}
@@ -291,12 +267,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 @media (max-width:360px){
  .pname{font-size:13.5px}.score{font-size:27px;min-width:24px}
- .avatar{width:30px;height:30px;font-size:17px}
+ .avatar{width:24px;height:24px;font-size:14px}
 }
 @media (max-height:500px){
  .pwname{display:none}
- #hud{padding:4px 8px}.avatar{width:28px;height:28px;font-size:17px}.iconBtn{width:38px;height:38px}
- .score{font-size:25px}.pname{font-size:13px}
+ #hud{padding:3px 8px}.avatar{width:24px;height:24px;font-size:14px}.iconBtn{width:35px;height:35px}
+ .score{font-size:22px}.pname{font-size:12.5px}
  .menuHead h1{font-size:32px}
 }
 /* ---- lively animation (transform/opacity only, cheap) ---- */
@@ -686,8 +662,6 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
       <span id="robotRevealLv"></span>
       <span id="robotRevealPower"></span>
     </button>
-    <div class="charMark" id="charMark0" aria-hidden="true"><div class="cmFace"></div><span class="cmLab"></span></div>
-    <div class="charMark" id="charMark1" aria-hidden="true"><div class="cmFace"></div><span class="cmLab"></span></div>
     <div id="flickHint">👆 Pull back · release</div>
     
     <div id="chatPanel">
@@ -746,7 +720,6 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
           </div>
           <div class="dots" id="penDots"><i class="on"></i><i></i><i></i></div>
         </div>
-        <div id="charRowWrap"><span id="charRowLab">🐱 Character</span><div id="charRow" aria-label="Choose your character"></div></div>
         <div id="lvFilter">
           <button data-lv="0" class="sel">ALL</button>
           <button data-lv="1">★ Lv 1–4</button>
@@ -1299,8 +1272,10 @@ var ANIMALS=[
 ];
 var WHITE_CAT={id:"whitecat",n:"White Cat",e:"🐱",fur:"#ffffff",ear:"#f8bbd0",kind:"cat"};
 /* Player characters: original simple animal faces, drawn as SVG.
-   YOU defaults to White Cat, the robot is a robot, friends/2P get
-   their own distinct animal so whose pen is whose is obvious. */
+   AUTO-assigned — nobody selects a character: both sides get a
+   random distinct character every match, in every mode (online,
+   VS Computer and local 2P alike). Online, the host assigns both
+   and syncs them, so both screens agree who is who. */
 var CHARACTERS=[
  WHITE_CAT,
  {id:"greycat",n:"Grey Cat",e:"😺",fur:"#9aa5ad",ear:"#f8bbd0",kind:"cat"},
@@ -1319,12 +1294,13 @@ function charById(id){
  for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i];
  return WHITE_CAT;
 }
-function myChar(){return charById(save.char).id}
-function distinctChar(id,other){
- id=charById(id).id;
- if(id!==other)return id;
- for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id!==other)return CHARACTERS[i].id;
- return id;
+function autoChars(robotSide){ /* both sides: random + distinct, every match.
+   Side 0 is always an animal; the robot opponent may also roll the robot. */
+ var pool=CHARACTERS.map(function(c){return c.id});
+ var a=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+ if(robotSide)pool.push("robot");
+ var b=pool[Math.floor(Math.random()*pool.length)];
+ return [a,b];
 }
 function charOf(i){return charById(G.char[i])}
 function charSVG(c,size){
@@ -1379,7 +1355,7 @@ function charSVG(c,size){
 }
 
 /* ---------------- Saved progress (wins / best score only) ---------------- */
-var SAVE_KEY="penfight_v1", save={wins:0,streak:0,bestStreak:0,sound:true,skin:["mhischoolblue","mpinpoint"],env:"classic",diff:"medium",clientId:"",animal:0,char:"whitecat",char2:"fox"};
+var SAVE_KEY="penfight_v1", save={wins:0,streak:0,bestStreak:0,sound:true,skin:["mhischoolblue","mpinpoint"],env:"classic",diff:"medium",clientId:"",animal:0};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);for(var k in p)save[k]=p[k]}}catch(e){}
 if(!save.clientId)save.clientId="c"+Math.random().toString(36).slice(2,10);
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
@@ -1422,7 +1398,7 @@ var G={
  chat:[{text:"",until:0},{text:"",until:0}],time:0,readyFight:0,turnBanner:0,bufferedShot:null,
  lastRobotPen:"",robotRevealId:"",robotRevealTimer:0,
  names:["Player 1","Player 2"],localSide:0,soundOn:save.sound!==false,
- char:[charById(save.char).id,"robot"]
+ char:autoChars(true)
 };
 function skinOf(i){return skinById(G.skin[i])}
 function powerOf(i){return skinOf(i).pw}
@@ -3774,11 +3750,11 @@ function startMatch(mode){
  winAnnouncedKey="";NET.predict=null;NET.pendingGuestShot=null;
  G.powerCd=[0,0];G.power=[55,55];G.paused=false;G.screen="game";
  G.ai.planned=false;G.ai.timer=0;hideRobotReveal();
- if(mode==="ai"){G.names=["Player 1","Computer"];G.char=[myChar(),"robot"];randomBotPen();} /* robot picks its own pen */
+ if(mode==="ai"){G.names=["Player 1","Computer"];G.char=autoChars(true);randomBotPen();} /* robot picks its own pen */
  else if(mode==="2p"){G.names=["Player 1","Player 2"];
-  G.char=[myChar(),distinctChar(save.char2,myChar())];
+  G.char=autoChars(false);
   G.skin[1]=(save.skin&&save.skin[1])||"red";}
- else if(mode==="online-host"){G.char=[myChar(),distinctChar(G.char[1]==="robot"?"fox":G.char[1],myChar())]}
+ else if(mode==="online-host"){G.char=autoChars(false)} /* fresh pair, synced to the friend below */
  resetPens();G.phase="aim";G.cooldown=.35;G.readyFight=1.15;
  aimAtOpponent(0);hideBanner();
  $("menu").classList.remove("open");$("onlineOv").classList.remove("open");$("winnerOv").classList.remove("open");$("pauseOv").classList.remove("open");
@@ -3820,7 +3796,7 @@ function endMatch(){
  var w=G.matchWinner,localWin=(G.mode==="2p")||w===localSide()||(G.mode==="ai"&&w===0);
  /* the winning pen itself, sharp, glowing in its own aura colours */
  var wskin=skinOf(w),wau=auraOf(w);
- try{$("winnerCat").innerHTML=charSVG(charOf(w),118)+'<img alt="" src="'+penPreview(wskin,true)+'">';
+ try{$("winnerCat").innerHTML=charSVG(charOf(w),82)+'<img alt="" src="'+penPreview(wskin,true)+'">';
   $("winnerCat").lastChild.style.filter="drop-shadow(0 0 16px "+wau.c[0]+") drop-shadow(0 0 34px "+wau.c[1]+")";
  }catch(e){$("winnerCat").textContent=charOf(w).e+" 🏆"}
  $("winnerTitle").textContent=winTextFor(w);
@@ -4224,10 +4200,10 @@ function render(){
    lines.forEach(function(l,li){ctx.fillText(l,bx,by+(li-(lines.length-1)/2)*21+1)});
    /* sender's character badge on the bubble corner */
    var badgeX=bx+(i===0?-tw/2:tw/2),badgeY=by-th/2;
-   ctx.beginPath();ctx.arc(badgeX,badgeY,14,0,6.283);
+   ctx.beginPath();ctx.arc(badgeX,badgeY,11,0,6.283);
    ctx.fillStyle="#ffffff";ctx.fill();
    ctx.lineWidth=3;ctx.strokeStyle=auraOf(i).c[0];ctx.stroke();
-   ctx.font="16px ui-rounded,system-ui,sans-serif";
+   ctx.font="13px ui-rounded,system-ui,sans-serif";
    ctx.fillText(charOf(i).e,badgeX,badgeY+1);
    ctx.restore();
   }}
@@ -4315,16 +4291,7 @@ function updateHUD(force){
  $("card1").style.setProperty("--side",auraOf(1).c[0]);
  [0,1].forEach(function(i){
   var av=$("av"+i);
-  if(av.dataset.char!==G.char[i]){av.dataset.char=G.char[i];av.innerHTML=charSVG(charOf(i),30)}
-  var mk=$("charMark"+i);
-  if(mk){
-   mk.style.setProperty("--side",auraOf(i).c[0]);
-   var face=mk.firstChild;
-   if(face.dataset.char!==G.char[i]){face.dataset.char=G.char[i];face.innerHTML=charSVG(charOf(i),44)}
-   mk.lastChild.textContent=sideLabel(i);
-   mk.classList.toggle("turn",G.screen==="game"&&G.phase==="aim"&&G.turn===i);
-   mk.style.display=G.screen==="game"?"block":"none";
-  }
+  if(av.dataset.char!==G.char[i]){av.dataset.char=G.char[i];av.innerHTML=charSVG(charOf(i),24)}
  });
  $("chip0").innerHTML=chipHTML(0);$("chip1").innerHTML=chipHTML(1);
  $("card0").classList.toggle("turn",G.phase==="aim"&&G.turn===0);
@@ -4671,32 +4638,7 @@ function syncPickSel(){
 function syncSegs(){
  Array.prototype.forEach.call($("diffSeg").children,function(b){b.classList.toggle("sel",b.dataset.d===G.difficulty)});
  Array.prototype.forEach.call($("penTargetSeg").children,function(b){b.classList.toggle("sel",+b.dataset.t===penTarget)});
- syncCharRow();
 }
-function syncCharRow(){
- var row=$("charRow");if(!row||!row.children.length)return;
- var sel=penTarget===0?myChar():distinctChar(save.char2,myChar());
- $("charRowLab").textContent=(penTarget===0?"🐱 Your character":"🐶 P2 character");
- Array.prototype.forEach.call(row.children,function(b){
-  b.classList.toggle("sel",b.dataset.char===sel)});
-}
-function buildCharRow(){
- var row=$("charRow");if(!row||row.children.length)return;
- CHARACTERS.forEach(function(c){
-  var b=document.createElement("button");
-  b.dataset.char=c.id;b.title=c.n;b.setAttribute("aria-label","Character "+c.n);
-  b.innerHTML=charSVG(c,36);
-  b.onclick=function(){
-   sClick();
-   if(penTarget===0){save.char=c.id;save.char2=distinctChar(save.char2,c.id)}
-   else{save.char2=c.id;if(save.char===c.id)save.char=distinctChar(save.char,c.id)}
-   persist();syncCharRow();updateHUD(true);
-  };
-  row.appendChild(b);
- });
- syncCharRow();
-}
-
 /* ---------------- Input (same-frame response) ---------------- */
 var keys={};
 function aimNudge(player,dir,amt){
@@ -4884,7 +4826,7 @@ function showMenu(){
  G.screen="menu";G.paused=false;
  if(isOnline())netExitRoom(false); /* tell the friend we left — never vanish silently */
  $("leaveOv").classList.remove("open");netNotice("");
- G.mode="ai";G.names=["Player 1","Computer"];G.char=[myChar(),"robot"];
+ G.mode="ai";G.names=["Player 1","Computer"];G.char=autoChars(true);
  /* drop the bot's random pen — menu shows the player's saved P2 pick */
  G.skin[1]=(save.skin&&save.skin[1])||"red";
  resetPens();G.phase="aim";G.scores=[0,0];G.turn=0;
@@ -5243,7 +5185,7 @@ function netReceiveRaw(raw){
  handleNet(env.d||{},env.from,seq);
 }
 function helloMsg(){
- return{t:"hello",animal:save.animal,skin:G.skin[1],char:myChar()};
+ return{t:"hello",animal:save.animal,skin:G.skin[1]};
 }
 function handleNet(m,from,seq){
  var now=Date.now();
@@ -5258,8 +5200,9 @@ function handleNet(m,from,seq){
    NET.guestId=from;NET.guestPresent=true;NET.lastSeen=now;
    var ai=clamp(m.animal|0,0,ANIMALS.length-1);
    G.animal2=ANIMALS[ai];G.names=["Player 1","Player 2"];
-   /* friend's own character, kept distinct from the host's */
-   G.char=[myChar(),distinctChar(m.char||CHARACTERS[ai+1].id,myChar())];
+   /* characters auto-assign: a fresh random distinct pair for a new
+      guest (kept on reconnect), synced to both screens in the snapshot */
+   if(isNew||!G.char[0]||!G.char[1]||G.char[0]===G.char[1])G.char=autoChars(false);
    if(m.skin&&skinById(m.skin).id===m.skin)G.skin[1]=m.skin;
    if(wasAway)friendBack(); /* same seat reclaimed — match resumes */
    else if(isNew){toast("👋 Friend joined");sScore()}
@@ -5449,8 +5392,8 @@ function showChat(side,text){
  if(!text)return;
  var dur=text.length<=3?2800:3800;
  G.chat[side]={text:text,dur:dur,until:performance.now()+dur};
- var mk=$("charMark"+side);
- if(mk){mk.classList.remove("talk");void mk.offsetWidth;mk.classList.add("talk")}
+ var av=$("av"+side);
+ if(av){av.classList.remove("talk");void av.offsetWidth;av.classList.add("talk")}
  tone(990,.09,"sine",.08);
 }
 function netTick(){
@@ -5544,7 +5487,7 @@ function createRoom(){
  NET.welcomed=false;NET.queue=[];NET.seen={};NET.seenList=[];NET.pendingEvent=null;NET.eventSeq=0;
  NET.lastStateSeq=0;NET.guestInputSeq=0;NET.presence="ok";NET.hostLeft=false;NET.lastSeen=0;
  G.mode="online-host";G.names=["Player 1","Player 2"];G.animal2=ANIMALS[0];
- G.char=[myChar(),distinctChar("fox",myChar())];
+ G.char=autoChars(false); /* random distinct pair, re-rolled when the friend joins */
  G.scores=[0,0];G.round=1;G.turn=0;resetPens();G.phase="aim";
  startTransports();
  renderOnline(true);updateHUD(true);
@@ -5559,9 +5502,10 @@ function joinRoom(rawCode){
  NET.lastStateSeq=0;NET.guestInputSeq=0;
  NET.hostReady=false;NET.guestReady=false;NET.helloAt=0;NET.peerRetryAt=Date.now();
  NET.presence="ok";NET.hostLeft=false;NET.lastHostSeen=0;
- /* your chosen character travels with you; host keeps both distinct */
+ /* characters auto-assign on the host — placeholder pair until the
+    welcome snapshot syncs the real one */
  G.animal2=ANIMALS[clamp(save.animal|0,0,ANIMALS.length-1)];
- G.char=[distinctChar("whitecat",myChar()),myChar()];
+ G.char=autoChars(false);
  if(G.skin[0]!=="blue")G.skin[1]=G.skin[0];else G.skin[1]="red";
  G.mode="online-guest";G.names=["Player 1","Player 2"];
  G.scores=[0,0];resetPens();G.phase="aim";
@@ -5771,7 +5715,6 @@ try{$("openingPens").innerHTML='<img class="op1" alt="" src="'+penPreview(skinBy
 $("menuCat").innerHTML=catSVG(78);
 $("pauseSoundBtn").textContent=save.sound?"🔊":"🔇";
 G.animal2=ANIMALS[1];G.names=["Player 1","Computer"];
-buildCharRow();
 resize();refreshMenuStats();buildPenRow();buildEnvRow();syncSegs();updateHUD(true);syncControls();refreshHome();requestAnimationFrame(heroLoop);
 requestAnimationFrame(frame);
 /* test hooks (used for automated play-testing) */
@@ -5787,7 +5730,7 @@ window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,start
  drawPenShape:drawPenShape,PEN_TYPE:PEN_TYPE,skinById:skinById,shapeOf:shapeOf,goStep:goStep,refreshHome:refreshHome,drawHero:drawHero,penPreview:penPreview,
  QUALITY:QUALITY,BOARD_FX:BOARD_FX,drawBoardAmbient:drawBoardAmbient,envById:envById,
  powerLevel:powerLevel,levelOf:levelOf,showPenDemo:showPenDemo,hidePenDemo:hidePenDemo,
- winTextFor:winTextFor,announceRoundWin:announceRoundWin,sendChat:sendChat,sideLabel:sideLabel,charOf:charOf,charSVG:charSVG,CHARACTERS:CHARACTERS,openChatPanel:openChatPanel,openExitConfirm:openExitConfirm,netExitRoom:netExitRoom,endMatch:endMatch,endRound:endRound,
+ winTextFor:winTextFor,announceRoundWin:announceRoundWin,sendChat:sendChat,sideLabel:sideLabel,charOf:charOf,charSVG:charSVG,CHARACTERS:CHARACTERS,autoChars:autoChars,openChatPanel:openChatPanel,openExitConfirm:openExitConfirm,netExitRoom:netExitRoom,endMatch:endMatch,endRound:endRound,
  menuStep:function(){return menuStep}};
 </script>
 </body>
