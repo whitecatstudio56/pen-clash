@@ -1820,55 +1820,176 @@ function tone(f,dur,type,vol,slide){var ac=audio();if(!ac)return;var o=ac.create
 var noiseBuf=null;
 function getNoiseBuf(ac){if(!noiseBuf){var n=ac.sampleRate;noiseBuf=ac.createBuffer(1,n,ac.sampleRate);
  var d=noiseBuf.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}return noiseBuf}
-function noiseBurst(dur,vol,freq){var ac=audio();if(!ac)return;var src=ac.createBufferSource();
+function toneAt(f,dur,type,vol,slide,delay){var ac=audio();if(!ac)return;
+ var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+ o.type=type||"sine";o.frequency.setValueAtTime(Math.max(24,f),t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(24,slide),t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.012);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+function noiseBurst(dur,vol,freq,q,delay){var ac=audio();if(!ac)return;var src=ac.createBufferSource();
  src.buffer=getNoiseBuf(ac);src.loop=true;
- var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;f.Q.value=.9;
- var g=ac.createGain(),t=ac.currentTime;
- g.gain.setValueAtTime(vol||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(f);f.connect(g);g.connect(ac.destination);src.start();src.stop(t+dur+.02)}
+ var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;f.Q.value=q||.9;
+ var g=ac.createGain(),t=ac.currentTime+(delay||0);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+.014);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+dur+.02)}
 function sClick(){tone(660,.07,"triangle",.12)}
-/* Release / lunge: airy whoosh sweeping up + a soft slash + low thump,
-   all scaled with shot power. Same for rival and online attacks. */
-function sShoot(p){var ac=audio();if(!ac)return;p=clamp(p||55,0,100);
- var t=ac.currentTime,dur=.20+p*.0016;
+/* ================================================================
+   EVERY AURA HAS ITS OWN SOUND — all 122 pens sound different.
+   Layer 1, the ELEMENT timbre: flame roars/crackles low, frost
+   chimes high and glassy, bolt buzzes and zaps, water bubbles,
+   wind is mostly air, crystal rings inharmonic, galaxy/star
+   shimmers, magnet pulses, mist breathes, rainbow arpeggiates…
+   Layer 2, the PEN's own signature inside its element: a unique
+   base pitch (detune in cents is mathematically distinct for all
+   122 pens), its own sweep shape, harmonic ratio + mix, noise
+   colour, wobble rate and accent-note shift — so two fire pens
+   or two blue pens never sound the same. Signatures are plain
+   precomputed parameter objects (warmed for all 122 pens at
+   startup), so charge / release / impact only read numbers and
+   nudge persistent nodes — zero attack lag, no audio files.
+   Rival, 2P and online pens use THEIR pen's signature too.
+   ================================================================ */
+var ELEMENT_SOUND={
+ flame:  {w:"sawtooth",w2:"sine",    base:82, sweep:4.2,harm:2.02,hm:.35,nm:.85,nf:750, nq:.7, lfo:11,  lfoD:.060,sub:55, ring:1.5, ringD:.18,acc:[0,7,12],    up:0},
+ frost:  {w:"sine",    w2:"triangle",base:392,sweep:2.4,harm:3.01,hm:.50,nm:.25,nf:5400,nq:2.0,lfo:5.5, lfoD:.010,sub:98, ring:6.1, ringD:.50,acc:[12,19,24],  up:1},
+ bolt:   {w:"square",  w2:"sawtooth",base:196,sweep:6.0,harm:2.99,hm:.40,nm:.55,nf:3400,nq:1.4,lfo:23,  lfoD:.080,sub:65, ring:4.4, ringD:.22,acc:[0,12,7,19], up:1},
+ water:  {w:"sine",    w2:"sine",    base:174,sweep:3.0,harm:2.0, hm:.30,nm:.60,nf:1300,nq:1.0,lfo:6.5, lfoD:.120,sub:73, ring:3.0, ringD:.30,acc:[0,4,7,12],  up:1},
+ wind:   {w:"triangle",w2:"sine",    base:147,sweep:4.8,harm:1.5, hm:.20,nm:1.0,nf:700, nq:.6, lfo:3.2, lfoD:.050,sub:62, ring:2.0, ringD:.25,acc:[7,12],      up:1},
+ leaf:   {w:"triangle",w2:"sine",    base:220,sweep:3.0,harm:1.5, hm:.25,nm:.70,nf:2600,nq:.8, lfo:7,   lfoD:.040,sub:82, ring:3.4, ringD:.28,acc:[0,5,9],     up:1},
+ petal:  {w:"sine",    w2:"triangle",base:330,sweep:2.6,harm:2.5, hm:.35,nm:.20,nf:3200,nq:1.0,lfo:4.4, lfoD:.020,sub:110,ring:4.8, ringD:.45,acc:[4,9,12],    up:1},
+ sun:    {w:"sawtooth",w2:"sine",    base:110,sweep:4.0,harm:2.0, hm:.45,nm:.45,nf:1000,nq:.8, lfo:8,   lfoD:.030,sub:55, ring:2.2, ringD:.35,acc:[0,7,12,16], up:1},
+ magnet: {w:"square",  w2:"triangle",base:98, sweep:3.4,harm:1.5, hm:.50,nm:.30,nf:1800,nq:3.0,lfo:9,   lfoD:.150,sub:49, ring:3.01,ringD:.40,acc:[0,6,12],    up:0},
+ mist:   {w:"sine",    w2:"sine",    base:131,sweep:2.2,harm:2.02,hm:.20,nm:.90,nf:550, nq:.5, lfo:2.1, lfoD:.030,sub:58, ring:1.8, ringD:.40,acc:[0,3,7],     up:0},
+ shield: {w:"triangle",w2:"sine",    base:262,sweep:2.8,harm:2.0, hm:.55,nm:.15,nf:2200,nq:1.2,lfo:5,   lfoD:.015,sub:87, ring:4.02,ringD:.55,acc:[0,7,12],    up:1},
+ rainbow:{w:"sine",    w2:"triangle",base:294,sweep:3.8,harm:3.0, hm:.35,nm:.30,nf:2100,nq:1.0,lfo:6,   lfoD:.050,sub:98, ring:5.0, ringD:.45,acc:[0,4,7,11,14],up:1},
+ star:   {w:"sine",    w2:"sine",    base:440,sweep:2.6,harm:4.02,hm:.45,nm:.18,nf:6200,nq:2.0,lfo:7.7, lfoD:.020,sub:110,ring:6.8, ringD:.60,acc:[12,16,19,24],up:1},
+ crystal:{w:"triangle",w2:"sine",    base:523,sweep:2.2,harm:3.71,hm:.50,nm:.22,nf:6800,nq:2.4,lfo:6.3, lfoD:.010,sub:131,ring:5.4, ringD:.70,acc:[12,19,23],  up:1},
+ sound:  {w:"square",  w2:"sine",    base:233,sweep:3.2,harm:2.0, hm:.40,nm:.25,nf:1600,nq:1.6,lfo:13,  lfoD:.100,sub:78, ring:3.6, ringD:.35,acc:[0,7,12,7],  up:1},
+ sparkle:{w:"sine",    w2:"triangle",base:349,sweep:3.0,harm:3.02,hm:.40,nm:.30,nf:4600,nq:1.8,lfo:9.4, lfoD:.025,sub:104,ring:5.8, ringD:.50,acc:[7,12,16,19],up:1}
+};
+function sndSig(skin){
+ if(!skin)skin=SKINS[0];
+ if(skin._snd)return skin._snd;
+ var au=AURA[skin.id],kind=au?au.k:"sparkle";
+ var e=ELEMENT_SOUND[kind]||ELEMENT_SOUND.sparkle;
+ var idx=SKINS.indexOf(skin);if(idx<0)idx=0;
+ /* unique detune: 4-cent steps from a coprime stride plus a
+    0.37-cent-per-pen term — no two of the 122 can coincide */
+ var cents=((idx*41)%61-30)*4+idx*0.37;
+ var pm=Math.pow(2,cents/1200),lv=1;
+ try{lv=powerLevel(skin)}catch(err){}
+ var acc=e.acc.slice(),rot=idx%acc.length;
+ acc=acc.slice(rot).concat(acc.slice(0,rot));
+ var sig={id:skin.id,kind:kind,idx:idx,cents:cents,
+  w:e.w,w2:e.w2,base:e.base*pm,
+  sweep:e.sweep*(0.86+((idx*23)%29)/100),
+  harm:e.harm+((idx*17)%31-15)*0.004,
+  hm:e.hm*(0.75+((idx*11)%51)/100),
+  nm:e.nm*(0.8+((idx*19)%37)/100),
+  nf:e.nf*(0.82+((idx*19)%37)/100)*(1+(lv-5)*0.03),
+  nq:e.nq,lfo:e.lfo*(0.8+((idx*13)%41)/100),lfoD:e.lfoD,
+  sub:e.sub*pm,ring:e.ring*(0.94+((idx*7)%13)/100),ringD:e.ringD,
+  acc:acc,accShift:((idx*7)%5)-2,up:e.up,lv:lv};
+ skin._snd=sig;if(au)au.snd=sig;
+ return sig;
+}
+function sndOfSide(side){
+ var skin=SKINS[0];
+ try{if(typeof G!=="undefined"&&G&&G.skin)skin=skinById(G.skin[side||0])}catch(e){}
+ return sndSig(skin);
+}
+function accentNotes(sig,vol,delay,step){
+ for(var i=0;i<sig.acc.length;i++){
+  var f=sig.base*4*Math.pow(2,(sig.acc[i]+sig.accShift)/12);
+  toneAt(f,.17,sig.w2,vol,0,(delay||0)+i*(step||.038));
+ }
+}
+/* Release / lunge: the attacking pen's own whoosh — element noise
+   colour sweeping, its slash tone, its accent notes, its thump.
+   Same path for rival AI and online attacks (their pen, their sound). */
+function sShoot(p,side){var ac=audio();if(!ac)return;p=clamp(p||55,0,100);
+ var sig=sndOfSide(side),t=ac.currentTime,dur=.20+p*.0016;
  var src=ac.createBufferSource();src.buffer=getNoiseBuf(ac);src.loop=true;
- var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
- f.frequency.setValueAtTime(520+p*4,t);
- f.frequency.exponentialRampToValueAtTime(2100+p*22,t+dur*.7);
- f.frequency.exponentialRampToValueAtTime(700,t+dur);
+ var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=sig.nq;
+ f.frequency.setValueAtTime(Math.max(90,sig.nf*.45),t);
+ f.frequency.exponentialRampToValueAtTime(Math.min(11000,sig.nf*(1.5+p*.008)),t+dur*.7);
+ f.frequency.exponentialRampToValueAtTime(Math.max(120,sig.nf*.7),t+dur);
  var g=ac.createGain();g.gain.setValueAtTime(.001,t);
- g.gain.exponentialRampToValueAtTime(.10+p*.0016,t+.035);
+ g.gain.exponentialRampToValueAtTime((.07+p*.0013)*(.55+sig.nm*.6),t+.035);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
  src.connect(f);f.connect(g);g.connect(ac.destination);src.start();src.stop(t+dur+.02);
- tone(880+p*7,.13,"sawtooth",.028+p*.0004,300+p*2); /* slash */
- tone(150+p*.7,.16,"sine",.07+p*.0009,62)} /* launch thump */
-/* Impact: crack + deep thump, scaled with hit strength. */
-function sHit(strength){var ac=audio();if(!ac)return;
- var s=clamp(strength||200,0,900),k=s/900;
- noiseBurst(.07+k*.05,.10+k*.30,2600+k*1600); /* crack */
- tone(165+k*55,.16+k*.10,"sine",.08+k*.20,52); /* thump */
- tone(720+k*500,.05,"triangle",.03+k*.05,240)} /* pen click */
+ var slashF=sig.base*Math.pow(sig.sweep,.55)*2.2;
+ toneAt(slashF,.15,sig.w,.026+p*.0004,
+        sig.up?slashF*1.7:Math.max(60,sig.base*1.3),0); /* elemental slash */
+ accentNotes(sig,.030+p*.00035,.01,.034);            /* the pen's own notes */
+ toneAt(sig.sub*(1+p/150),.16,"sine",.07+p*.0009,Math.max(34,sig.sub*.55),0)} /* launch thump */
+/* Impact: crack in the attacker's noise colour + its deep thump +
+   its ringing partial (glassy for frost/crystal, dark for flame). */
+function sHit(strength,side){var ac=audio();if(!ac)return;
+ var sig=sndOfSide(side),s=clamp(strength||200,0,900),k=s/900;
+ noiseBurst(.07+k*.05,.09+k*.27,Math.min(11000,sig.nf*1.7),sig.nq); /* crack */
+ toneAt(sig.sub*(1.6+k),.16+k*.10,"sine",.08+k*.19,Math.max(32,sig.sub*.6),0); /* thump */
+ var ringF=sig.base*sig.ring*(0.9+k*.3);
+ toneAt(ringF,sig.ringD*(0.6+k*.6),sig.w2,.035+k*.085,ringF*.94,0); /* element ring */
+ if(sig.hm>.42)toneAt(ringF*1.5,sig.ringD*.5,"sine",.018+k*.04,ringF*1.42,.012)}
+/* Pen-select preview: tap a pen, hear ITS aura — a short rising
+   charge in its element voice resolving into its accent notes. */
+function sAuraPreview(skin){var ac=audio();if(!ac)return;
+ var sig=sndSig(skin);
+ toneAt(sig.base,.30,sig.w,.065,sig.base*Math.pow(sig.sweep,.7),0);
+ toneAt(sig.base*sig.harm,.30,sig.w2,.065*sig.hm,
+        sig.base*sig.harm*Math.pow(sig.sweep,.7),0);
+ noiseBurst(.30,.05*(.4+sig.nm),sig.nf,sig.nq,0);
+ accentNotes(sig,.045,.24,.045);
+ toneAt(sig.sub*1.4,.18,"sine",.05,Math.max(34,sig.sub*.7),.24)}
 /* Charge: while pulling back (local, rival AI, or online rival's
-   synced charge) a rising aura hum grows in pitch + intensity with
-   pull power. Persistent nodes, created once per charge. */
-var chargeNodes=null,chargePow=-1;
-function chargeSet(power){var ac=audio();if(!ac){chargeStop();return}
+   synced charge) the charging pen's aura hums in its own voice —
+   element waveform + harmonic + sub + element noise + wobble,
+   rising along its own sweep shape with pull power. Persistent
+   nodes, created once per charge (rebuilt only if the charging
+   pen changes), so dragging never allocates or lags. */
+var chargeNodes=null,chargePow=-1,chargeSigId="";
+function chargeSet(power,side){var ac=audio();if(!ac){chargeStop();return}
  power=clamp(power||0,0,100);
+ var sig=sndOfSide(side);
+ if(chargeNodes&&chargeSigId!==sig.id)chargeStop();
  if(!chargeNodes){
-  var o1=ac.createOscillator(),o2=ac.createOscillator(),
-      f=ac.createBiquadFilter(),g=ac.createGain();
-  o1.type="sawtooth";o2.type="sine";f.type="lowpass";f.Q.value=2;
-  g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);
-  o1.start();o2.start();chargeNodes={o1:o1,o2:o2,f:f,g:g};chargePow=-1}
+  var o1=ac.createOscillator(),o2=ac.createOscillator(),sub=ac.createOscillator(),
+      ns=ac.createBufferSource(),lfo=ac.createOscillator(),lg=ac.createGain(),
+      f=ac.createBiquadFilter(),nf=ac.createBiquadFilter(),
+      g1=ac.createGain(),g2=ac.createGain(),gs=ac.createGain(),gn=ac.createGain(),
+      g=ac.createGain();
+  o1.type=sig.w;o2.type=sig.w2;sub.type="sine";lfo.type="sine";
+  lfo.frequency.value=sig.lfo;lg.gain.value=0;
+  ns.buffer=getNoiseBuf(ac);ns.loop=true;
+  f.type="lowpass";f.Q.value=1.6;nf.type="bandpass";nf.Q.value=sig.nq;
+  g1.gain.value=.62;g2.gain.value=.62*sig.hm;gs.gain.value=.34;
+  gn.gain.value=.5*sig.nm;g.gain.value=0;
+  o1.connect(g1);o2.connect(g2);sub.connect(gs);
+  g1.connect(f);g2.connect(f);gs.connect(f);f.connect(g);
+  ns.connect(nf);nf.connect(gn);gn.connect(g);
+  lfo.connect(lg);lg.connect(o1.frequency);
+  g.connect(ac.destination);
+  o1.start();o2.start();sub.start();ns.start();lfo.start();
+  chargeNodes={o1:o1,o2:o2,sub:sub,ns:ns,lfo:lfo,lg:lg,f:f,nf:nf,g:g,sig:sig};
+  chargeSigId=sig.id;chargePow=-1}
  if(Math.abs(power-chargePow)<1.5)return;chargePow=power;
- var t=ac.currentTime,fr=130*Math.pow(5.2,power/100); /* 130 -> ~675 Hz */
+ var t=ac.currentTime,fr=sig.base*Math.pow(sig.sweep,power/100);
  chargeNodes.o1.frequency.setTargetAtTime(fr,t,.045);
- chargeNodes.o2.frequency.setTargetAtTime(fr*2.02,t,.045);
- chargeNodes.f.frequency.setTargetAtTime(500+power*26,t,.045);
- chargeNodes.g.gain.setTargetAtTime(.012+power*.00075,t,.05)}
-function chargeStop(){if(!chargeNodes)return;var n=chargeNodes;chargeNodes=null;chargePow=-1;
+ chargeNodes.o2.frequency.setTargetAtTime(fr*sig.harm,t,.045);
+ chargeNodes.sub.frequency.setTargetAtTime(Math.max(30,fr/2),t,.045);
+ chargeNodes.lg.gain.setTargetAtTime(fr*sig.lfoD,t,.06);
+ chargeNodes.f.frequency.setTargetAtTime(
+   Math.max(650,sig.base*6)+power*30,t,.045);
+ chargeNodes.nf.frequency.setTargetAtTime(
+   Math.min(11000,sig.nf*(.55+power*.011)),t,.045);
+ chargeNodes.g.gain.setTargetAtTime(.010+power*.0007,t,.05)}
+function chargeStop(){if(!chargeNodes)return;var n=chargeNodes;chargeNodes=null;chargePow=-1;chargeSigId="";
  try{var t=AC?AC.currentTime:0;n.g.gain.setTargetAtTime(0,t,.03);
-  n.o1.stop(t+.16);n.o2.stop(t+.16)}catch(e){}}
+  n.o1.stop(t+.16);n.o2.stop(t+.16);n.sub.stop(t+.16);
+  n.ns.stop(t+.16);n.lfo.stop(t+.16)}catch(e){}}
 /* Slide: soft gliding noise while pens move, gain follows speed. */
 var slideNodes=null,slideGain=-1;
 function slideSet(speed){if(!save.sound||!AC||speed<70){
@@ -1987,7 +2108,7 @@ function setCharge(by,grab,aim,power,remote){
  G.aim[by]=aim;G.power[by]=FLICK.power;G.grab[by]=FLICK.grab;
  var pen=G.pens[by];pen.auraPow=FLICK.power;
  pen.aura=Math.max(pen.aura,.30+FLICK.power/100*.55);
- chargeSet(FLICK.power); /* rising aura hum — local, AI + online rival */
+ chargeSet(FLICK.power,by); /* rising aura hum — local, AI + online rival */
 }
 function clearCharge(by){
  if(by===undefined||FLICK.by===by){FLICK.active=false;FLICK.id=null;FLICK.by=-1;FLICK.pull=0;FLICK.remote=false;chargeStop()}
@@ -4093,7 +4214,7 @@ function collidePens(){
  G.pens[defender].flash=1;G.pens[G.lastShotBy].flash=Math.max(G.pens[G.lastShotBy].flash,.45);
  if(strength>55){
   impactFx(cx,cy,strength,G.lastShotBy);
-  if(G.time-lastHitSound>.09){lastHitSound=G.time;sHit(strength)}
+  if(G.time-lastHitSound>.09){lastHitSound=G.time;sHit(strength,G.lastShotBy)}
   netEvent("hit",{x:Math.round(cx),y:Math.round(cy),s:Math.round(strength),by:G.lastShotBy});
  }
  if(!G.hitDone&&strength>40){
@@ -4674,7 +4795,7 @@ function applyShot(player,aimAngle,powerVal,grabVal){
  burst(p.x-Math.cos(angle)*70,p.y-Math.sin(angle)*70,9,[auS.c[0],auS.c[1],"#ffffff"],190,3.6,auS.s,10);
  streakBurst(p.x,p.y,6+power*.06,auS.c[1],300+power*2.6,3.8);
  if(type&&pw.cd>0||type==="lucky"){floater(p.x,p.y-56,pw.i+" "+pw.n.toUpperCase()+"!",skinOf(player).c2,24);powerFx(player,type,p.x,p.y);sPower()}
- sShoot(power);
+ sShoot(power,player);
  netEvent("shot",{by:player,power:Math.round(power),kind:type||""});
  updateHUD(true);syncControls();
  if(G.mode==="online-host")netBroadcast(true);
@@ -5332,7 +5453,7 @@ function buildPenRow(force){
     +'<div class="pw">'+s.pw.i+" "+esc(s.pw.n)+'</div>';
    lazyPreview(b.querySelector("img"),"pid",s.id);
    b.addEventListener("click",function(){
-    G.skin[penTarget]=s.id;save.skin=G.skin.slice();persist();sClick();
+    G.skin[penTarget]=s.id;save.skin=G.skin.slice();persist();sAuraPreview(s); /* hear this pen's own aura */
     syncPickSel();updateHUD(true);
     showPenDemo(s); /* feel the power effect before choosing */
     refreshHome();
@@ -6214,8 +6335,8 @@ function applySnapshot(d,first){
   NET.lastEventId=d.ev.id;var ev=d.ev;
   if(predResolved&&ev.by===1){/* our predicted shot's echo — fx already played at release */}
   else
-  if(ev.kind==="hit"){impactFx(ev.x,ev.y,ev.s||300,ev.by||0);sHit(ev.s||300)}
-  else if(ev.kind==="shot"){sShoot(ev.power||55);
+  if(ev.kind==="hit"){impactFx(ev.x,ev.y,ev.s||300,ev.by||0);sHit(ev.s||300,ev.by||0)}
+  else if(ev.kind==="shot"){sShoot(ev.power||55,ev.by||0);
    var sp2=G.pens[ev.by||0],auE=auraOf(ev.by||0);
    sp2.aura=.85;sp2.auraNet=.85;sp2.auraPow=ev.power||55;
    burst(sp2.x,sp2.y,14,[auE.c[0],auE.c[1],"#ffffff"],190,5,auE.s);
@@ -6643,6 +6764,7 @@ $("pauseSoundBtn").textContent=save.sound?"🔊":"🔇";
 G.animal2=ANIMALS[1];G.names=["Player 1","Rival"];
 resize();refreshMenuStats();buildPenRow();buildEnvRow();syncSegs();updateHUD(true);syncControls();refreshHome();requestAnimationFrame(heroLoop);
 requestAnimationFrame(frame);
+SKINS.forEach(function(s){sndSig(s)}); /* precompute all 122 aura sound signatures */
 /* test hooks (used for automated play-testing) */
 window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,startMatch:startMatch,nextRound:nextRound,randomBotPen:randomBotPen,
  penColourClash:penColourClash,differentColourPens:differentColourPens,pickDifferentColourPen:pickDifferentColourPen,
@@ -6655,6 +6777,7 @@ window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,start
  updateGame:updateGame,beginWindup:beginWindup,auraOf:auraOf,resetPens:resetPens,
  FLICK:FLICK,flickPower:flickPower,setCharge:setCharge,clearCharge:clearCharge,grabAt:grabAt,
  sShoot:sShoot,sHit:sHit,chargeSet:chargeSet,chargeStop:chargeStop,slideSet:slideSet,
+ sndSig:sndSig,sndOfSide:sndOfSide,sAuraPreview:sAuraPreview,ELEMENT_SOUND:ELEMENT_SOUND,
  sfxState:function(){return{charge:!!chargeNodes,chargePow:chargePow,slide:!!slideNodes,
   slideGain:slideGain,ctx:AC?AC.state:null,sound:save.sound}},
  drawPenShape:drawPenShape,PEN_TYPE:PEN_TYPE,skinById:skinById,shapeOf:shapeOf,goStep:goStep,refreshHome:refreshHome,drawHero:drawHero,penPreview:penPreview,
