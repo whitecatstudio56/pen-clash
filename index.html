@@ -769,6 +769,192 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
 #modeChips .chipLab{color:#6366f1}
 #modeChips .chipName{color:#17203f}
 #modeChips .chipGo{color:#818cf8}
+
+/* ================================================================
+   SMALL CENTRED OVERLAYS (player request): the rival-pen reveal
+   and the round-win banner were giant cards covering most of the
+   board with huge text. Both are now compact cards centred in
+   the MIDDLE of the board — roughly half the old size — in the
+   premium navy-violet / cyan-violet styling of the selection
+   screens, so the board and pens stay mostly visible around
+   them. Text stays clearly readable; timings are unchanged
+   (reveal ~1s tap-to-skip, banner every round, prompt dismiss),
+   and neither ever covers the scoreboard/HUD (both live inside
+   #stage, below the HUD).
+   ================================================================ */
+/* --- Rival pen reveal: small card, board centre --- */
+#robotReveal{top:50%;width:min(240px,68vw);padding:8px 10px 9px;color:#f4f7ff;
+ background:linear-gradient(165deg,rgba(16,28,72,.96),rgba(24,15,54,.96) 70%);
+ border:2px solid var(--aura);border-radius:18px;
+ box-shadow:0 12px 30px rgba(2,6,30,.55),0 0 18px var(--aura),
+  inset 0 1px 0 rgba(255,255,255,.22);
+ transform:translate(-50%,-50%)}
+@keyframes rrCardIn{from{opacity:0;transform:translate(-50%,-50%) translateY(10px) scale(.9)}
+ to{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}}
+.rrHead{gap:6px}
+.rrBot{width:24px;height:24px;font-size:15px;border-radius:8px;
+ background:linear-gradient(135deg,#06b6d4,#6366f1 58%,#a855f7)}
+.rrBot svg{width:19px;height:19px}
+.rrTitle{font-size:13px;letter-spacing:1.1px;color:#a5f3fc;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrSkip{font-size:8.5px;letter-spacing:.6px;color:#c4b5fd}
+.rrPenWrap{margin-top:5px;border-radius:12px;
+ background:radial-gradient(ellipse 92% 105% at 50% 42%,#2c3d78,#0e1738 80%)}
+#robotRevealName{display:inline-block;margin-top:5px;font-size:15px;color:#fff}
+#robotRevealLv{display:inline-block;margin:5px 0 0 6px;font-size:10px;
+ letter-spacing:.8px;color:#fcd34d;vertical-align:2px}
+#robotRevealPower{display:block;width:fit-content;margin:4px auto 0;
+ background:rgba(168,85,247,.22);color:#e9d5ff;border:1px solid rgba(196,181,253,.45);
+ padding:1.5px 10px;font-size:10.5px}
+/* --- Round-win banner: compact pill-card, board centre --- */
+#banner{top:50%;font-size:clamp(15px,4vw,19px);padding:9px 18px;border-radius:16px;
+ background:linear-gradient(165deg,rgba(16,28,72,.96),rgba(24,15,54,.96) 70%);
+ color:#f4f7ff;border:1.5px solid rgba(165,195,255,.4);max-width:78%}
+#banner small{font-size:11.5px;color:#c7d2fe}
+#banner.win{width:min(272px,74vw);padding:10px 14px 11px;border-radius:20px;
+ background:linear-gradient(165deg,rgba(13,30,77,.97),rgba(30,16,66,.97) 72%);
+ color:#f4f7ff;border:2px solid var(--pen,#818cf8);letter-spacing:.2px;
+ box-shadow:0 14px 34px rgba(2,6,30,.55),0 0 20px var(--pen,#6366f1),
+  inset 0 1px 0 rgba(255,255,255,.22);text-shadow:none}
+.winChar{gap:7px}
+.winChar .winFace{width:34px;height:34px;border-width:2.5px;
+ box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.winChar .winFace svg{width:27px;height:27px}
+.winChar .winTrophy{font-size:22px}
+.winTitle{font-size:clamp(17px,5vw,21px);line-height:1.12;margin-top:4px;color:#fff}
+.winPen{font-size:11.5px;color:#c7d2fe;margin-top:4px;gap:5px}
+.winPenDot{width:24px;height:10px;border:1.5px solid rgba(255,255,255,.55)}
+.winScore{margin-top:7px;font-size:12.5px;letter-spacing:.4px;padding:4px 13px;
+ background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(99,102,241,.5)}
+@media (max-height:540px){
+ #banner{top:50%}
+ #banner.win{width:min(258px,62vw);padding:8px 12px 9px}
+ .winChar .winFace{width:30px;height:30px}
+ .winChar .winFace svg{width:24px;height:24px}
+ .winChar .winTrophy{font-size:19px}
+ .winTitle{font-size:clamp(15px,4.6vw,19px)}
+ .winScore{margin-top:5px;padding:3px 11px}
+ #robotReveal{top:50%;width:min(224px,46vw);padding:6px 9px 7px}
+ .rrBot{width:21px;height:21px}
+ .rrTitle{font-size:12px}
+ #robotRevealName{font-size:14px}
+ #robotRevealPower{font-size:10px;margin-top:3px}
+}
+@media (prefers-reduced-motion:reduce){
+ #robotReveal{transform:translate(-50%,-50%)}
+ #robotReveal.show{animation:none;transform:translate(-50%,-50%)}
+}
+
+/* ================================================================
+   PREMIUM DARK SELECTION CARDS (player request): the white/cream
+   pen + board cards did not feel premium. Choose Pen / Board /
+   Mode and the top demo card are now dark glassy navy-violet
+   cards with a subtle sheen and border glow; previews sit on a
+   rich dark showcase backdrop tinted with each pen's aura so
+   pens, auras and boards pop. White/light text, gold stars,
+   gradient level badges, cyan→violet→magenta selected border +
+   check. Gradients only — no backdrop blur — so grid scrolling
+   stays smooth. Fantasy first, demo on top, NEXT pinned: all
+   layout untouched.
+   ================================================================ */
+.cardRow{background:rgba(8,13,44,.55);border:1.5px solid rgba(129,140,248,.28);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.gridLabel{color:#67e8f9;text-shadow:0 2px 8px rgba(6,182,212,.45)}
+.brandLabel{color:#c4b5fd}
+.pickCard{color:#eef2ff;border:2px solid rgba(150,170,255,.30);
+ background:
+  linear-gradient(115deg,rgba(255,255,255,.15),rgba(255,255,255,0) 42%),
+  linear-gradient(160deg,rgba(55,62,140,.88),rgba(19,21,62,.94) 55%,rgba(38,18,74,.94));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(2,6,30,.5)}
+.pickCard:active{background:
+  linear-gradient(115deg,rgba(255,255,255,.20),rgba(255,255,255,0) 42%),
+  linear-gradient(160deg,rgba(72,80,168,.92),rgba(28,30,82,.95) 55%,rgba(52,24,96,.95))}
+.pickCard img{background:
+  radial-gradient(ellipse 95% 115% at 50% 36%,
+   color-mix(in srgb,var(--aura,#6366f1) 38%,#141a4d),#070c2e 80%);
+ box-shadow:inset 0 0 0 1px rgba(165,195,255,.28),
+  inset 0 -3px 0 var(--aura,#6366f1),inset 0 10px 16px rgba(255,255,255,.07)}
+.pickCard.envCard img{box-shadow:inset 0 0 0 1px rgba(165,195,255,.35),
+ 0 4px 12px rgba(2,6,30,.55)}
+.pickCard .nm{color:#f4f7ff}
+.lvStars{color:#fbbf24}
+.pickCard .pw{background:rgba(168,85,247,.20);color:#e9d5ff;
+ border:1px solid rgba(196,181,253,.40)}
+.pickCard.sel{border:2.5px solid transparent;
+ background:
+  linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%) padding-box,
+  linear-gradient(160deg,rgba(62,70,155,.95),rgba(24,26,76,.97) 55%,rgba(48,22,92,.97)) padding-box,
+  linear-gradient(135deg,#22d3ee,#7c5cff 55%,#e879f9) border-box;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 20px rgba(124,92,255,.55),
+  0 10px 22px rgba(2,6,30,.55)}
+.pickCard.sel::after{box-shadow:0 3px 10px rgba(124,92,255,.65),
+ inset 0 1px 0 rgba(255,255,255,.55)}
+.lvBadge{background:linear-gradient(160deg,#22d3ee,#2563eb);
+ box-shadow:0 2px 8px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+.lvBadge.lvMid{background:linear-gradient(160deg,#c084fc,#7c3aed 60%,#db2777);
+ box-shadow:0 2px 10px rgba(168,85,247,.6),inset 0 1px 0 rgba(255,255,255,.55)}
+#stepPen .lvBadge.lvHigh{background:linear-gradient(160deg,#fb7185,#e11d63 60%,#f59e0b);
+ box-shadow:0 2px 12px rgba(225,29,99,.65),inset 0 1px 0 rgba(255,255,255,.55)}
+.auraGlyph{text-shadow:0 0 8px currentColor}
+/* top demo card: dark glass showcase, aura border glow */
+#penDemo{background:
+  linear-gradient(115deg,rgba(255,255,255,.13),rgba(255,255,255,0) 45%),
+  linear-gradient(160deg,rgba(24,32,84,.96),rgba(20,14,58,.96) 70%);
+ border:2.5px solid var(--aura);
+ box-shadow:0 14px 32px rgba(2,6,30,.55),0 0 24px var(--aura),
+  inset 0 1px 0 rgba(255,255,255,.22)}
+#penDemoCanvas{background:radial-gradient(ellipse 92% 105% at 50% 42%,
+ color-mix(in srgb,var(--aura) 30%,#1b2560),#0a1030 80%)}
+#penDemoText{color:#f4f7ff}
+#penDemoLv{color:#fbbf24}
+#penDemoPow{background:rgba(168,85,247,.22);color:#e9d5ff;
+ border:1px solid rgba(196,181,253,.45)}
+/* filter chips + P1/P2 + difficulty: dark premium pills */
+#lvFilter button{color:#dbeafe;background:rgba(20,26,72,.72);
+ border:1.5px solid rgba(129,140,248,.38);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#lvFilter button.sel{color:#fff;border-color:transparent;
+ background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(99,102,241,.55)}
+#stepPen .seg,#stepMode .seg{background:rgba(13,18,56,.75);
+ border:1.5px solid rgba(129,140,248,.38)}
+#stepPen .seg button,#stepMode .seg button{color:#c7d2fe}
+#stepPen .seg button.sel,#stepMode .seg button.sel{color:#fff}
+.backBtn{background:rgba(20,26,72,.72);border:1.5px solid rgba(129,140,248,.38);
+ color:#e0e7ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.stepCount{background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px rgba(99,102,241,.5)}
+.dots i{background:rgba(165,195,255,.30)}
+.dots i.on{background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc);
+ box-shadow:0 0 10px rgba(129,140,248,.7)}
+/* mode step: deeper glossy buttons + dark glass pen/board chips */
+.modeBtn{border:1.5px solid rgba(255,255,255,.28);
+ box-shadow:0 6px 0 rgba(2,6,30,.5),inset 0 2px 0 rgba(255,255,255,.5),
+  inset 0 -14px 22px rgba(2,6,30,.28),0 14px 28px rgba(2,6,30,.45)}
+#btnAI{background:linear-gradient(165deg,#38bdf8,#1d4ed8 70%,#312e81)}
+#btn2P{background:linear-gradient(165deg,#c084fc,#7c3aed 55%,#be185d)}
+#btnOnline{background:linear-gradient(165deg,#2dd4bf,#0f766e 60%,#134e4a)}
+#modeChips .homeChip{color:#eef2ff;border:1.5px solid rgba(150,170,255,.30);
+ background:
+  linear-gradient(115deg,rgba(255,255,255,.15),rgba(255,255,255,0) 42%),
+  linear-gradient(160deg,rgba(55,62,140,.88),rgba(19,21,62,.94) 55%,rgba(38,18,74,.94));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px rgba(2,6,30,.5)}
+#modeChips .homeChip img{border-radius:10px;
+ background:radial-gradient(ellipse 95% 115% at 50% 36%,#232c6e,#070c2e 80%);
+ box-shadow:inset 0 0 0 1px rgba(165,195,255,.28)}
+#modeChips .chipLab{color:#67e8f9}
+#modeChips .chipName{color:#f4f7ff}
+#modeChips .chipGo{color:#c4b5fd}
+/* NEXT stays glossy green, extra sheen */
+.nextBtn{background:linear-gradient(180deg,#6ee7a0,#22c55e 48%,#15803d);
+ box-shadow:0 6px 0 #14532d,0 14px 30px rgba(34,197,94,.35),
+  inset 0 2px 0 rgba(255,255,255,.6),inset 0 -10px 18px rgba(2,40,18,.30)}
+/* pen cards tall enough that the power chip is never clipped;
+   demo stars fit their column */
+.pickCard{min-height:140px;contain-intrinsic-size:auto 168px auto 144px}
+.pickCard.envCard{min-height:132px;contain-intrinsic-size:auto 168px auto 138px}
+#penDemoLv{font-size:10.5px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -1624,10 +1810,82 @@ persist();
 var AC=null;
 function audio(){if(!save.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,dur,type,vol,slide){var ac=audio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,ac.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),ac.currentTime+dur);g.gain.setValueAtTime(vol||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
-function noiseBurst(dur,vol,freq){var ac=audio();if(!ac)return;var n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var src=ac.createBufferSource();src.buffer=buf;var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;var g=ac.createGain();g.gain.value=vol||.25;src.connect(f);f.connect(g);g.connect(ac.destination);src.start()}
+/* Fight SFX (player request): original synthesized sounds, no files.
+   One pre-created noise buffer is reused for every burst/slide, and
+   charge + slide are persistent nodes whose pitch/gain are nudged —
+   no buffer building or heavy work in the strike path, so attacks
+   never lag. Everything goes through audio(), so the sound on/off
+   toggle silences all of it, and the context only starts after a
+   user interaction (first tap/click). Volumes stay pleasant. */
+var noiseBuf=null;
+function getNoiseBuf(ac){if(!noiseBuf){var n=ac.sampleRate;noiseBuf=ac.createBuffer(1,n,ac.sampleRate);
+ var d=noiseBuf.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function noiseBurst(dur,vol,freq){var ac=audio();if(!ac)return;var src=ac.createBufferSource();
+ src.buffer=getNoiseBuf(ac);src.loop=true;
+ var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;f.Q.value=.9;
+ var g=ac.createGain(),t=ac.currentTime;
+ g.gain.setValueAtTime(vol||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start();src.stop(t+dur+.02)}
 function sClick(){tone(660,.07,"triangle",.12)}
-function sShoot(p){noiseBurst(.16,.18+p*.002,900+p*14);tone(240+p*3,.16,"triangle",.1,520+p*4)}
-function sHit(strength){noiseBurst(.09,clamp(.12+strength/900,.12,.5),2400);tone(190,.1,"square",clamp(strength/2600,.04,.2),90)}
+/* Release / lunge: airy whoosh sweeping up + a soft slash + low thump,
+   all scaled with shot power. Same for rival and online attacks. */
+function sShoot(p){var ac=audio();if(!ac)return;p=clamp(p||55,0,100);
+ var t=ac.currentTime,dur=.20+p*.0016;
+ var src=ac.createBufferSource();src.buffer=getNoiseBuf(ac);src.loop=true;
+ var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
+ f.frequency.setValueAtTime(520+p*4,t);
+ f.frequency.exponentialRampToValueAtTime(2100+p*22,t+dur*.7);
+ f.frequency.exponentialRampToValueAtTime(700,t+dur);
+ var g=ac.createGain();g.gain.setValueAtTime(.001,t);
+ g.gain.exponentialRampToValueAtTime(.10+p*.0016,t+.035);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start();src.stop(t+dur+.02);
+ tone(880+p*7,.13,"sawtooth",.028+p*.0004,300+p*2); /* slash */
+ tone(150+p*.7,.16,"sine",.07+p*.0009,62)} /* launch thump */
+/* Impact: crack + deep thump, scaled with hit strength. */
+function sHit(strength){var ac=audio();if(!ac)return;
+ var s=clamp(strength||200,0,900),k=s/900;
+ noiseBurst(.07+k*.05,.10+k*.30,2600+k*1600); /* crack */
+ tone(165+k*55,.16+k*.10,"sine",.08+k*.20,52); /* thump */
+ tone(720+k*500,.05,"triangle",.03+k*.05,240)} /* pen click */
+/* Charge: while pulling back (local, rival AI, or online rival's
+   synced charge) a rising aura hum grows in pitch + intensity with
+   pull power. Persistent nodes, created once per charge. */
+var chargeNodes=null,chargePow=-1;
+function chargeSet(power){var ac=audio();if(!ac){chargeStop();return}
+ power=clamp(power||0,0,100);
+ if(!chargeNodes){
+  var o1=ac.createOscillator(),o2=ac.createOscillator(),
+      f=ac.createBiquadFilter(),g=ac.createGain();
+  o1.type="sawtooth";o2.type="sine";f.type="lowpass";f.Q.value=2;
+  g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);
+  o1.start();o2.start();chargeNodes={o1:o1,o2:o2,f:f,g:g};chargePow=-1}
+ if(Math.abs(power-chargePow)<1.5)return;chargePow=power;
+ var t=ac.currentTime,fr=130*Math.pow(5.2,power/100); /* 130 -> ~675 Hz */
+ chargeNodes.o1.frequency.setTargetAtTime(fr,t,.045);
+ chargeNodes.o2.frequency.setTargetAtTime(fr*2.02,t,.045);
+ chargeNodes.f.frequency.setTargetAtTime(500+power*26,t,.045);
+ chargeNodes.g.gain.setTargetAtTime(.012+power*.00075,t,.05)}
+function chargeStop(){if(!chargeNodes)return;var n=chargeNodes;chargeNodes=null;chargePow=-1;
+ try{var t=AC?AC.currentTime:0;n.g.gain.setTargetAtTime(0,t,.03);
+  n.o1.stop(t+.16);n.o2.stop(t+.16)}catch(e){}}
+/* Slide: soft gliding noise while pens move, gain follows speed. */
+var slideNodes=null,slideGain=-1;
+function slideSet(speed){if(!save.sound||!AC||speed<70){
+  if(slideNodes&&slideGain!==0){slideGain=0;
+   try{slideNodes.g.gain.setTargetAtTime(0,AC.currentTime,.06)}catch(e){}}
+  return}
+ var ac=audio();if(!ac)return;
+ if(!slideNodes){var src=ac.createBufferSource();src.buffer=getNoiseBuf(ac);src.loop=true;
+  var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=.7;
+  var g=ac.createGain();g.gain.value=0;
+  src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+  slideNodes={src:src,f:f,g:g};slideGain=-1}
+ var want=clamp((speed-70)/520,0,1)*.045;
+ if(Math.abs(want-slideGain)<.004)return;slideGain=want;
+ slideNodes.f.frequency.setTargetAtTime(420+speed*1.5,ac.currentTime,.05);
+ slideNodes.g.gain.setTargetAtTime(want,ac.currentTime,.05)}
+function sfxStopAll(){chargeStop();slideSet(0)}
 function sFall(){tone(720,.55,"sine",.16,140)}
 function sScore(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,.22,"triangle",.16)},i*110)})}
 function sWin(){[523,659,784,1047,784,1047].forEach(function(f,i){setTimeout(function(){tone(f,.3,"triangle",.17)},i*140)})}
@@ -1729,9 +1987,10 @@ function setCharge(by,grab,aim,power,remote){
  G.aim[by]=aim;G.power[by]=FLICK.power;G.grab[by]=FLICK.grab;
  var pen=G.pens[by];pen.auraPow=FLICK.power;
  pen.aura=Math.max(pen.aura,.30+FLICK.power/100*.55);
+ chargeSet(FLICK.power); /* rising aura hum — local, AI + online rival */
 }
 function clearCharge(by){
- if(by===undefined||FLICK.by===by){FLICK.active=false;FLICK.id=null;FLICK.by=-1;FLICK.pull=0;FLICK.remote=false}
+ if(by===undefined||FLICK.by===by){FLICK.active=false;FLICK.id=null;FLICK.by=-1;FLICK.pull=0;FLICK.remote=false;chargeStop()}
 }
 
 /* ---------------- Quality scaler (smooth on every device) ---------------- */
@@ -4368,6 +4627,7 @@ function beginWindup(player,aimAngle,powerVal,grabVal,dur){
  G.windupAim=aimAngle;G.windupPower=powerVal;G.windupGrab=clamp(grabVal||0,-1,1);
  G.lastShotBy=player;
  G.pens[player].auraPow=powerVal;G.pens[player].aura=Math.max(G.pens[player].aura,.30);
+ tone(300+powerVal*4,G.windupDur,"sawtooth",.030+powerVal*.0004,760+powerVal*9); /* lunge riser */
  if(G.mode==="online-host")netBroadcast(true);
  syncControls();
 }
@@ -5282,8 +5542,7 @@ canvas.addEventListener("pointerdown",function(e){
  try{canvas.setPointerCapture(e.pointerId)}catch(err){}
  FLICK.id=e.pointerId;FLICK.sx=pt.x;FLICK.sy=pt.y;FLICK.cx=pt.x;FLICK.cy=pt.y;
  setCharge(cp,grab,G.aim[cp],0,false);FLICK.pull=0;
- G.pens[cp].aura=Math.max(G.pens[cp].aura,.30); /* aura ignites on touch */
- tone(320,.09,"sine",.05,520);
+ G.pens[cp].aura=Math.max(G.pens[cp].aura,.30); /* aura ignites on touch; charge hum starts in setCharge */
  netAimDirty();syncControls();
 },{passive:false});
 canvas.addEventListener("pointermove",function(e){
@@ -5382,6 +5641,7 @@ function showMenu(){
 }
 function toggleSound(){
  save.sound=!save.sound;persist();updateHUD(true);
+ if(!save.sound)sfxStopAll(); /* charge/slide go silent at once */
  $("pauseSoundBtn").textContent=save.sound?"🔊":"🔇";
  if(save.sound)sClick();
 }
@@ -5954,7 +6214,7 @@ function applySnapshot(d,first){
   NET.lastEventId=d.ev.id;var ev=d.ev;
   if(predResolved&&ev.by===1){/* our predicted shot's echo — fx already played at release */}
   else
-  if(ev.kind==="hit")impactFx(ev.x,ev.y,ev.s||300,ev.by||0);
+  if(ev.kind==="hit"){impactFx(ev.x,ev.y,ev.s||300,ev.by||0);sHit(ev.s||300)}
   else if(ev.kind==="shot"){sShoot(ev.power||55);
    var sp2=G.pens[ev.by||0],auE=auraOf(ev.by||0);
    sp2.aura=.85;sp2.auraNet=.85;sp2.auraPow=ev.power||55;
@@ -6350,7 +6610,7 @@ function frame(now){
      aura/idle animation and per-frame HUD/control DOM writes behind the
      menu stole the frame budget from touch scrolling — that was the
      scroll lag. acc reset so physics doesn't lurch at match start. */
-  acc=0;return;
+  acc=0;sfxStopAll();return;
  }
  if(!G.paused){
   qualityTick(Math.min(frameMs,100));
@@ -6363,6 +6623,10 @@ function frame(now){
  if(guard>=8)acc=0;
  if(!G.paused){updateFx(dt);updateAura(dt)}
  guestInterpolate(dt);
+ /* soft slide sound follows the fastest pen while gliding */
+ if(G.paused||(G.phase!=="move"&&G.phase!=="fall"))slideSet(0);
+ else slideSet(Math.max(Math.hypot(G.pens[0].vx,G.pens[0].vy),
+                        Math.hypot(G.pens[1].vx,G.pens[1].vy)));
  if(G.bannerUntil&&now>G.bannerUntil){hideBanner();G.bannerUntil=0}
  if(!G.paused)render(); /* paused: the frozen frame stays, no repaint */
  /* HUD sync is event-driven (updateHUD(true) on score/turn/skin);
@@ -6390,6 +6654,9 @@ window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,start
  capsuleHit:capsuleHit,updateAura:updateAura,separatePens:separatePens,collidePens:collidePens,stepPhysics:stepPhysics,
  updateGame:updateGame,beginWindup:beginWindup,auraOf:auraOf,resetPens:resetPens,
  FLICK:FLICK,flickPower:flickPower,setCharge:setCharge,clearCharge:clearCharge,grabAt:grabAt,
+ sShoot:sShoot,sHit:sHit,chargeSet:chargeSet,chargeStop:chargeStop,slideSet:slideSet,
+ sfxState:function(){return{charge:!!chargeNodes,chargePow:chargePow,slide:!!slideNodes,
+  slideGain:slideGain,ctx:AC?AC.state:null,sound:save.sound}},
  drawPenShape:drawPenShape,PEN_TYPE:PEN_TYPE,skinById:skinById,shapeOf:shapeOf,goStep:goStep,refreshHome:refreshHome,drawHero:drawHero,penPreview:penPreview,
  QUALITY:QUALITY,BOARD_FX:BOARD_FX,drawBoardAmbient:drawBoardAmbient,envById:envById,
  FIGHT:FIGHT,fightPalette:fightPalette,boardLum:boardLum,render:render,impactFx:impactFx,
