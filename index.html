@@ -105,7 +105,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  60%{transform:translate(-50%,-50%) scale(1.05) rotate(1deg)}
  100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){#banner.win.show,#winnerCat{animation:none}}
-/* ---------- Robot pen reveal ----------
+/* ---------- Rival pen reveal ----------
    Quick pre-round card: the robot's own random pick, drawn as a
    supersampled vector canvas (880px wide, shown ~320px) so the pen
    is razor sharp. Tap to skip; auto-hides in ~1.35s. */
@@ -782,7 +782,7 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
       <div id="scoreboardInner">
         <div class="pcard" id="card0"><div class="avatar" id="av0">🖊️</div><div class="pinfo"><div class="pname" id="name0">YOU</div><div class="pchip" id="chip0"></div></div><div class="score" id="score0">0</div></div>
         <div class="sbMid"><span class="sbDash">VS</span><span id="netPill"></span></div>
-        <div class="pcard" id="card1"><div class="score" id="score1">0</div><div class="pinfo"><div class="pname" id="name1">ROBOT</div><div class="pchip" id="chip1"></div></div><div class="avatar" id="av1">🤖</div></div>
+        <div class="pcard" id="card1"><div class="score" id="score1">0</div><div class="pinfo"><div class="pname" id="name1">RIVAL</div><div class="pchip" id="chip1"></div></div><div class="avatar" id="av1">🐼</div></div>
       </div>
     </div>
     <div class="hudSide right">
@@ -795,8 +795,8 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
   <div id="stage">
     <canvas id="game"></canvas>
     <div id="banner" role="status" aria-live="assertive"></div>
-    <button id="robotReveal" type="button" aria-label="Robot pen reveal. Tap to skip.">
-      <span class="rrHead"><span class="rrBot" aria-hidden="true">🤖</span><span class="rrTitle">ROBOT CHOSE</span><span class="rrSkip">TAP TO SKIP ›</span></span>
+    <button id="robotReveal" type="button" aria-label="Rival pen reveal. Tap to skip.">
+      <span class="rrHead"><span class="rrBot" aria-hidden="true">🐼</span><span class="rrTitle">RIVAL CHOSE</span><span class="rrSkip">TAP TO SKIP ›</span></span>
       <span class="rrPenWrap"><canvas id="robotRevealPen" width="880" height="304" aria-hidden="true"></canvas></span>
       <span id="robotRevealName"></span>
       <span id="robotRevealLv"></span>
@@ -891,11 +891,11 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
           <div class="dots" id="modeDots"><i></i><i></i><i class="on"></i></div>
         </div>
         <div class="modeGrid">
-          <button class="modeBtn" id="btnAI"><span class="big">🤖</span>VS COMPUTER<small>Robot picks its pen</small></button>
+          <button class="modeBtn" id="btnAI"><span class="big">🐼</span>VS RIVAL<small>Rival picks its pen</small></button>
           <button class="modeBtn" id="btn2P"><span class="big">👥</span>2 PLAYERS<small>Same phone</small></button>
           <button class="modeBtn" id="btnOnline"><span class="big">🌐</span>ONLINE<small>Room code</small></button>
         </div>
-        <div class="sectTitle">🤖
+        <div class="sectTitle">🐾 RIVAL
           <span class="sp"></span>
           <div class="seg" id="diffSeg">
             <button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button>
@@ -1035,7 +1035,7 @@ var SKINS=[
 {id:"snake", name:"Snake Poison", c1:"#66bb6a",c2:"#1b5e20",ac:"#ccff90",pat:"scale", pw:{n:"Venom Pull",i:"🐍",t:"magnet",cd:2,v:190,d:"Pulls toward the rival."}},
 {id:"tiger", name:"Tiger Stripe", c1:"#ffb74d",c2:"#e65100",ac:"#263238",pat:"tiger", pw:{n:"Tiger Strike",i:"🐯",t:"power",cd:2,v:1.28,d:"Fierce power shot."}},
 {id:"panda", name:"Panda Soft", c1:"#fafafa",c2:"#90a4ae",ac:"#263238",pat:"panda", pw:{n:"Panda Guard",i:"🐼",t:"shield",cd:0,d:"Saved once from falling."}},
-{id:"robot", name:"Robot Tech", c1:"#90caf9",c2:"#37474f",ac:"#69f0ae",pat:"robot", pw:{n:"Laser Aim",i:"🤖",t:"precision",cd:0,v:1.1,d:"Long clear aim guide."}},
+{id:"robot", name:"Mech Bolt", c1:"#90caf9",c2:"#37474f",ac:"#69f0ae",pat:"robot", pw:{n:"Laser Aim",i:"⚡",t:"precision",cd:0,v:1.1,d:"Long clear aim guide."}},
 {id:"crystal2", name:"Crystal Violet", c1:"#ce93d8",c2:"#6a1b9a",ac:"#ffffff",pat:"crystal", pw:{n:"Violet Hard",i:"🔮",t:"diamond",cd:0,d:"Heavy and bouncy crystal."}},
 {id:"lava", name:"Lava Rock", c1:"#5d4037",c2:"#26140f",ac:"#ff7043",pat:"lava", pw:{n:"Lava Rush",i:"🌋",t:"fire",cd:2,v:1.26,d:"Molten fast hit."}},
 {id:"thundergold", name:"Thunder Gold", c1:"#ffd54f",c2:"#b8860b",ac:"#263238",pat:"bolt", pw:{n:"Golden Double",i:"🌩️",t:"double",cd:2,d:"Second nudge follows."}},
@@ -1549,17 +1549,15 @@ var CHARACTERS=[
  {id:"tiger",n:"Tiger Cat",e:"🐯",fur:"#ffb74d",ear:"#5d4037",kind:"cat"},
  {id:"penguin",n:"Penguin",e:"🐧",fur:"#455a64",ear:"#ffffff",kind:"penguin"}
 ];
-var ROBOT_CHAR={id:"robot",n:"Robot",e:"🤖",fur:"#90caf9",ear:"#1565c0",kind:"robot"};
 function charById(id){
- if(id==="robot")return ROBOT_CHAR;
  for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i];
  return WHITE_CAT;
 }
 function autoChars(robotSide){ /* both sides: random + distinct, every match.
-   Side 0 is always an animal; the robot opponent may also roll the robot. */
+   The rival is always one of the animal characters — its character
+   name (PANDA / KOALA / PENGUIN ...) is its identity on screen. */
  var pool=CHARACTERS.map(function(c){return c.id});
  var a=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
- if(robotSide)pool.push("robot");
  var b=pool[Math.floor(Math.random()*pool.length)];
  return [a,b];
 }
@@ -3913,10 +3911,22 @@ function stepPhysics(dt){
     }
    }
    var damp=Math.exp(-frictionOf(i)*dt);
-   p.vx*=damp;p.vy*=damp;p.av*=Math.exp(-1.35*dt);
+   p.vx*=damp;p.vy*=damp;
+   /* TAIL BRAKE (turn pacing): once a pen is down to a slow creep it
+      brakes hard — static-friction style — so the slide truly FINISHES
+      in a beat instead of crawling for a second before the next turn.
+      Fast flight is untouched, a pending double-tap is never braked,
+      and the fall/round-end drama keeps its old glide. Same for spin:
+      a slowly turning pen settles instead of rotating on and on. */
+   var tailBrake=G.phase==="move"&&G.doubleTimer<=0;
+   var avRate=1.35;
+   if(tailBrake&&Math.abs(p.av)<1.2)avRate+=(1.2-Math.abs(p.av))*2.4;
+   p.av*=Math.exp(-avRate*dt);
    /* rolling resistance */
    sp=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
-   if(sp>0){var ns=Math.max(0,sp-80*dt);p.vx*=ns/sp;p.vy*=ns/sp}
+   if(sp>0){var decel=80;
+    if(tailBrake&&sp<85)decel+=(85-sp)*4.2;
+    var ns=Math.max(0,sp-decel*dt);p.vx*=ns/sp;p.vy*=ns/sp}
    if(Math.abs(p.av)<.02)p.av=0;
   }else{
    p.vy+=520*dt;p.scale=Math.max(.18,p.scale-dt*.85);p.alpha=Math.max(0,p.alpha-dt*1.15);p.av+=dt*4.5*(p.vx>=0?1:-1);
@@ -3981,7 +3991,7 @@ function hideBanner(){var b=$("banner");b.classList.remove("show");b.classList.r
 function winTextFor(w){
  var e=charOf(w).e+" ";
  if(G.mode==="2p")return e+"🏆 PLAYER "+(w+1)+" WINS!";
- if(G.mode==="ai")return w===0?e+"🏆 YOU WIN!":e+"🏆 ROBOT WINS!";
+ if(G.mode==="ai")return w===0?e+"🏆 YOU WIN!":e+"🏆 "+charOf(1).n.toUpperCase()+" WINS!";
  if(isOnline())return w===localSide()?e+"🏆 YOU WIN!":e+"🏆 FRIEND WINS!";
  return e+"🏆 YOU WIN!";
 }
@@ -3990,13 +4000,13 @@ function winTextFor(w){
    moment a pen falls off the desk. */
 function roundWinTextFor(w){
  if(G.mode==="2p")return "PLAYER "+(w+1)+" WINS THE ROUND!";
- if(G.mode==="ai")return w===0?"YOU WIN THE ROUND!":"ROBOT WINS THE ROUND!";
+ if(G.mode==="ai")return w===0?"YOU WIN THE ROUND!":charOf(1).n.toUpperCase()+" WINS THE ROUND!";
  if(isOnline())return w===localSide()?"YOU WIN THE ROUND!":"FRIEND WINS THE ROUND!";
  return "YOU WIN THE ROUND!";
 }
 /* Labelled score in scoreboard order (side 0 — side 1), so the host
    and guest screens read identically and nobody has to guess whose
-   number is whose: "YOU 2 — 1 ROBOT", "FRIEND 0 — 1 YOU", ... */
+   number is whose: "YOU 2 — 1 PANDA", "FRIEND 0 — 1 YOU", ... */
 function scoreLineFor(scores){
  return sideLabel(0)+" "+scores[0]+" — "+scores[1]+" "+sideLabel(1);
 }
@@ -4026,7 +4036,7 @@ function announceRoundWin(winner,scoreKnown,override){
  var title=roundWinTextFor(winner);
  var scoreLine="ROUND "+round+" · "+scoreLineFor(scores);
  G.bannerText=title;G.bannerSub=scoreLine;
- G.bannerUntil=performance.now()+(override.ms||(scoreKnown?3000:3600));
+ G.bannerUntil=performance.now()+(override.ms||(scoreKnown?2600:3000));
  var b=$("banner");
  b.style.setProperty("--pen",skin.c1);
  b.innerHTML=
@@ -4157,15 +4167,16 @@ function drawSigRibbons(g,au,lv,t,front,back,wdtBase,fx,alphaMul){
 function showRobotReveal(){
  if(G.mode!=="ai"){hideRobotReveal();return}
  var skin=skinOf(1),el=$("robotReveal"),cv=$("robotRevealPen");
- G.robotRevealId=skin.id;G.robotRevealTimer=1.35;
+ G.robotRevealId=skin.id;G.robotRevealTimer=1.0;
  el.dataset.penId=skin.id;
  el.style.setProperty("--aura",auraOf(1).c[0]);
  var lv=powerLevel(skin);
- el.querySelector(".rrBot").innerHTML=charSVG(ROBOT_CHAR,30);
+ el.querySelector(".rrBot").innerHTML=charSVG(charOf(1),30);
+ el.querySelector(".rrTitle").textContent=charOf(1).n.toUpperCase()+" CHOSE";
  $("robotRevealName").textContent=skin.name;
  $("robotRevealLv").textContent="Lv "+lv+" "+levelStars(lv);
  $("robotRevealPower").textContent=skin.pw.i+" "+skin.pw.n;
- el.setAttribute("aria-label","Robot chose "+skin.name+", power level "+lv+", "+skin.pw.n+". Tap to skip.");
+ el.setAttribute("aria-label",charOf(1).n+" chose "+skin.name+", power level "+lv+", "+skin.pw.n+". Tap to skip.");
  var g=cv.getContext("2d");
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
  g.scale(cv.width/220,cv.width/220); /* same supersampling as penPreview(hi) */
@@ -4193,12 +4204,12 @@ function startMatch(mode){
  winAnnouncedKey="";winAnnouncedAt=0;NET.predict=null;NET.pendingGuestShot=null;NET.matchShownSig="";
  G.powerCd=[0,0];G.power=[55,55];G.paused=false;G.screen="game";
  G.ai.planned=false;G.ai.timer=0;hideRobotReveal();
- if(mode==="ai"){G.names=["Player 1","Computer"];G.char=autoChars(true);randomBotPen();} /* robot picks its own pen */
+ if(mode==="ai"){G.names=["Player 1","Rival"];G.char=autoChars(true);randomBotPen();} /* robot picks its own pen */
  else if(mode==="2p"){G.names=["Player 1","Player 2"];
   G.char=autoChars(false);
   G.skin[1]=(save.skin&&save.skin[1])||"red";}
  else if(mode==="online-host"){G.char=autoChars(false)} /* fresh pair, synced to the friend below */
- resetPens();G.phase="aim";G.cooldown=.35;G.readyFight=1.15;
+ resetPens();G.phase="aim";G.cooldown=.12;G.readyFight=1.15;
  aimAtOpponent(0);hideBanner();
  $("menu").classList.remove("open");$("onlineOv").classList.remove("open");$("winnerOv").classList.remove("open");$("pauseOv").classList.remove("open");
  closeChatPanel();hideChatBubbles();
@@ -4208,14 +4219,14 @@ function startMatch(mode){
  render(); /* paint the fresh desk now — no stale frame flash */
  var cv=$("game");cv.classList.remove("matchIn");void cv.offsetWidth;cv.classList.add("matchIn");
  updateHUD(true);syncControls();
- if(mode==="ai")showRobotReveal(); /* "ROBOT CHOSE ..." with the pen itself */
+ if(mode==="ai")showRobotReveal(); /* "<NAME> CHOSE ..." with the pen itself */
  if(G.mode==="online-host")netBroadcast(true);
 }
 function nextRound(){
  G.round++;G.starter=1-G.starter;G.turn=G.starter;G.roundWinner=-1;
  G.ai.planned=false;G.ai.timer=0;
  if(G.mode==="ai")randomBotPen(); /* robot picks a fresh pen every round */
- G.powerCd=[0,0];resetPens();G.phase="aim";G.cooldown=.35;G.readyFight=1.0;
+ G.powerCd=[0,0];resetPens();G.phase="aim";G.cooldown=.12;G.readyFight=1.0;
  aimAtOpponent(G.turn);hideBanner();
  updateHUD(true);syncControls();
  if(G.mode==="ai")showRobotReveal();
@@ -4223,7 +4234,7 @@ function nextRound(){
 }
 function endRound(winner){
  if(G.phase==="roundEnd"||G.phase==="matchEnd")return;
- G.phase="roundEnd";G.phaseTimer=2.9;G.roundWinner=winner; /* banner stays readable before the next round */
+ G.phase="roundEnd";G.phaseTimer=2.1;G.roundWinner=winner; /* banner stays readable before the next round */
  G.scores[winner]++;
  /* wins by a human on this device (score tracking only) */
  var humanWin=(G.mode==="2p")||(G.mode==="ai"&&winner===0)||(isOnline()&&winner===localSide());
@@ -4254,7 +4265,7 @@ function endMatch(){
  if(G.mode==="online-host")netBroadcast(true);
 }
 function endTurn(){
- G.turn=1-G.turn;G.phase="aim";G.cooldown=.45;G.activeType=[null,null];G.hitDone=false;
+ G.turn=1-G.turn;G.phase="aim";G.cooldown=.08; /* one beat only — next attack right away */G.activeType=[null,null];G.hitDone=false;
  G.grab=[0,0];clearCharge();
  if(G.powerCd[G.turn]>0)G.powerCd[G.turn]--;
  aimAtOpponent(G.turn);G.ai.planned=false;G.ai.timer=0;
@@ -4393,7 +4404,7 @@ function updateGame(dt){
   for(var s=0;s<steps;s++)stepPhysics(sdt);
   if(G.phase==="fall"){
    G.fallTimer+=dt;
-   if(G.fallTimer>.85){
+   if(G.fallTimer>.6){
     /* a predicted guest shot never scores locally — the host's
        roundEnd snapshot owns score/wins; just settle and wait for it */
     if(G.mode==="online-guest"&&NET.predict)NET.predict.settled=true;
@@ -4402,8 +4413,11 @@ function updateGame(dt){
   }else{
    var a=G.pens[0],b=G.pens[1];
    var sa=Math.sqrt(a.vx*a.vx+a.vy*a.vy),sb=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
-   if(sa<14&&sb<14&&Math.abs(a.av)<.22&&Math.abs(b.av)<.22){G.settle+=dt}else G.settle=0;
-   if(G.settle>.32||G.moveTime>7){
+   /* shot resolved -> next attack starts within a beat: with the tail
+      brake a pen under 20px/s stops in under a pixel, so this is a
+      real rest, not a mid-slide cut. A pending double-tap holds it. */
+   if(G.doubleTimer<=0&&sa<20&&sb<20&&Math.abs(a.av)<.32&&Math.abs(b.av)<.32){G.settle+=dt}else G.settle=0;
+   if(G.settle>.12||G.moveTime>7){
     a.vx=a.vy=b.vx=b.vy=0;a.av=b.av=0;
     separatePens(4);
     endTurn();
@@ -4427,7 +4441,7 @@ function updateGame(dt){
 function updateAI(dt){
  var ai=G.ai;
  if(!ai.planned){
-  ai.planned=true;ai.total=G.difficulty==="hard"?.8:G.difficulty==="medium"?1.05:1.3;ai.timer=ai.total;
+  ai.planned=true;ai.total=G.difficulty==="hard"?.55:G.difficulty==="medium"?.7:.85;ai.timer=ai.total; /* charges promptly, aura still readable */
   ai.fromAim=G.aim[1];
   var me=G.pens[1],opp=G.pens[0];
   /* push opponent toward its nearest desk edge */
@@ -4721,9 +4735,9 @@ function chipHTML(i){
 }
 function sideLabel(i){
  if(G.mode==="2p")return "PLAYER "+(i+1);
- if(G.mode==="ai")return i===0?"YOU":"ROBOT";
+ if(G.mode==="ai")return i===0?"YOU":charOf(1).n.toUpperCase();
  if(isOnline())return i===localSide()?"YOU":"FRIEND";
- return i===0?"YOU":"ROBOT";
+ return i===0?"YOU":"RIVAL";
 }
 function updateHUD(force){
  var sig=[G.scores,G.turn,G.phase,G.powerCd,G.names,G.skin,G.mode,G.char,netStatusText()].join("|");
@@ -5293,7 +5307,7 @@ function showMenu(){
  G.screen="menu";G.paused=false;
  if(isOnline())netExitRoom(false); /* tell the friend we left — never vanish silently */
  $("leaveOv").classList.remove("open");netNotice("");
- G.mode="ai";G.names=["Player 1","Computer"];G.char=autoChars(true);
+ G.mode="ai";G.names=["Player 1","Rival"];G.char=autoChars(true);
  /* drop the bot's random pen — menu shows the player's saved P2 pick */
  G.skin[1]=(save.skin&&save.skin[1])||"red";
  resetPens();G.phase="aim";G.scores=[0,0];G.turn=0;
@@ -5354,7 +5368,7 @@ $("robotReveal").addEventListener("pointerdown",function(e){e.preventDefault();s
 $("robotReveal").addEventListener("click",function(){skipRobotReveal()});
 $("btnAI").addEventListener("click",function(){sClick();
  G.animal2=ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
- G.names=["Player 1","Computer"];startMatch("ai")});
+ G.names=["Player 1","Rival"];startMatch("ai")});
 $("btn2P").addEventListener("click",function(){sClick();
  G.names=["Player 1","Player 2"];startMatch("2p")});
 $("btnOnline").addEventListener("click",function(){sClick();openOnline()});
@@ -5752,7 +5766,7 @@ function snapshot(){
 function netBroadcast(force){
  if(NET.role!=="host")return;
  var now=Date.now();
- if(!force&&now-NET.stateAt<50)return;
+ if(!force&&now-NET.stateAt<34)return;
  NET.stateAt=now;
  netSend({t:"state",d:snapshot()});
 }
@@ -5976,12 +5990,12 @@ function netTick(){
   if(!NET.welcomed&&now-NET.helloAt>1700){NET.helloAt=now;netSend(helloMsg());
    if(now-NET.peerRetryAt>6000){NET.peerRetryAt=now;connectPeerToHost()}}
   else if(NET.welcomed&&now-NET.pingAt>3200){NET.pingAt=now;netSend({t:"ping"})}
-  if(NET.aimDirty&&now-NET.aimAt>(FLICK.active?45:85)){NET.aimDirty=false;NET.aimAt=now;
+  if(NET.aimDirty&&now-NET.aimAt>(FLICK.active?34:85)){NET.aimDirty=false;NET.aimAt=now;
    netSend({t:"aim",aim:G.aim[1],power:G.power[1],grab:G.grab[1],
     charging:FLICK.active&&FLICK.by===1&&!FLICK.remote})}
  }else{
   if(now-NET.heartbeatAt>2000){NET.heartbeatAt=now;netBroadcast(true);netStatusChanged()}
-  if(NET.aimDirty&&now-NET.aimAt>(FLICK.active?45:85)){NET.aimDirty=false;NET.aimAt=now;netBroadcast(true)}
+  if(NET.aimDirty&&now-NET.aimAt>(FLICK.active?34:85)){NET.aimDirty=false;NET.aimAt=now;netBroadcast(true)}
  }
 }
 function guestInterpolate(dt){
@@ -6224,14 +6238,14 @@ function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
 function robotReply(text){
  if(Math.random()>0.55)return;
  var pool=text.length<=3
-  ?["😂","🔥","😱","💪","🤖","👏","😎"]
-  :["Ha! 😂","Nice one!","My turn! 🤖","Watch this! 🔥","Good luck! 🍀","Let's go! 💪","So close! 😱"];
+  ?["😂","🔥","😱","💪","🐾","👏","😎"]
+  :["Ha! 😂","Nice one!","My turn! 🐾","Watch this! 🔥","Good luck! 🍀","Let's go! 💪","So close! 😱"];
  robotSay(pickOne(pool),900+Math.random()*800);
 }
 function robotRoundReact(winner){
  if(Math.random()>0.45)return;
  robotSay(winner===1
-  ?pickOne(["Yes! 🔥","Got you! 😎","Robot power! 🤖"])
+  ?pickOne(["Yes! 🔥","Got you! 😎","That\u2019s mine! 🐾"])
   :pickOne(["Ouch! 😱","Nice shot! 👏","Next round is mine! 💪"]),750);
 }
 (function(){
@@ -6293,7 +6307,7 @@ try{$("openingPens").innerHTML='<img class="op1" alt="" src="'+penPreview(skinBy
  +'<img class="op2" alt="" src="'+penPreview(skinById("mhischoolred"),true)+'">'}catch(e){}
 $("menuCat").innerHTML=catSVG(78);
 $("pauseSoundBtn").textContent=save.sound?"🔊":"🔇";
-G.animal2=ANIMALS[1];G.names=["Player 1","Computer"];
+G.animal2=ANIMALS[1];G.names=["Player 1","Rival"];
 resize();refreshMenuStats();buildPenRow();buildEnvRow();syncSegs();updateHUD(true);syncControls();refreshHome();requestAnimationFrame(heroLoop);
 requestAnimationFrame(frame);
 /* test hooks (used for automated play-testing) */
