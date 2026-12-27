@@ -709,6 +709,66 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
 /* dark desk backdrop inside demo / robot reveal so the aura pops */
 #penDemoCanvas{background:radial-gradient(ellipse 92% 105% at 50% 42%,#42665e,#17302e 78%);border-radius:14px}
 .rrPenWrap{background:radial-gradient(ellipse 92% 105% at 50% 42%,#42665e,#17302e 78%)}
+
+/* ================================================================
+   SELECTION RECOLOUR (player request): the pen / board / mode
+   steps drop the yellow-cream palette for a premium deep
+   navy-violet backdrop, clean white cool cards and a cyan→violet
+   accent. Home keeps its warm wooden-desk look untouched — the
+   backdrop swaps only while a selection step is on screen.
+   Stars stay gold (small), NEXT stays glossy green.
+   ================================================================ */
+#menu:has(#stepPen.on),#menu:has(#stepBoard.on),#menu:has(#stepMode.on){background:
+ radial-gradient(ellipse 95% 42% at 12% -4%,rgba(34,211,238,.20),rgba(34,211,238,0) 60%),
+ radial-gradient(ellipse 90% 48% at 92% 18%,rgba(167,139,250,.26),rgba(167,139,250,0) 62%),
+ radial-gradient(ellipse 85% 45% at 50% 112%,rgba(217,70,239,.14),rgba(217,70,239,0) 60%),
+ linear-gradient(180deg,#0a1e3d,#101736 55%,#180f36)}
+.stepTitle{color:#f4f7ff}
+.stepCount{background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px rgba(99,102,241,.45)}
+.backBtn{background:rgba(255,255,255,.10);border:1.5px solid rgba(165,195,255,.30);color:#fff}
+.dots i{background:rgba(190,210,255,.30)}
+.dots i.on{background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc);
+ box-shadow:0 0 10px rgba(129,140,248,.65)}
+#stepPen .seg,#stepMode .seg{background:rgba(255,255,255,.10);
+ border:1.5px solid rgba(165,195,255,.26)}
+#stepPen .seg button.sel,#stepMode .seg button.sel{color:#fff;
+ background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(99,102,241,.45)}
+#lvFilter button{color:#dbeafe;background:rgba(255,255,255,.09);
+ border:1.5px solid rgba(165,195,255,.28)}
+#lvFilter button.sel{color:#fff;border-color:transparent;
+ background:linear-gradient(120deg,#06b6d4,#6366f1 58%,#a855f7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(99,102,241,.45)}
+.cardRow{background:rgba(255,255,255,.055);border:1.5px solid rgba(150,180,255,.20)}
+.cardRow::-webkit-scrollbar-thumb{background:rgba(165,195,255,.45)}
+.gridLabel{color:#67e8f9}
+.brandLabel{color:#c4b5fd}
+.pickCard{color:#17203f;background:linear-gradient(180deg,#ffffff,#e9efff);
+ box-shadow:0 4px 0 rgba(5,10,35,.45),0 10px 20px rgba(5,10,35,.35),inset 0 1px 0 #fff}
+.pickCard:active{background:#dfe9ff}
+.pickCard img{background:radial-gradient(ellipse 92% 105% at 50% 30%,#f7fbff,#d7e5fb 80%),
+  linear-gradient(90deg,var(--aura,transparent),transparent 70%)}
+.pickCard .nm{color:#17203f}
+.pickCard.sel{border-color:#7c5cff;background:linear-gradient(180deg,#f2f7ff,#e2e7ff);
+ box-shadow:inset 0 0 0 2.5px #22d3ee,0 4px 0 rgba(5,10,35,.45),
+  0 12px 26px rgba(99,102,241,.45)}
+.pickCard.sel::after{background:linear-gradient(135deg,#06b6d4,#7c5cff 60%,#c026d3);
+ box-shadow:0 3px 10px rgba(99,102,241,.55)}
+#stepPen .lvBadge.lvHigh{background:linear-gradient(160deg,#fb7185,#e11d63);
+ box-shadow:0 2px 10px rgba(225,29,99,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+#penDemo{background:linear-gradient(180deg,#ffffff,#e9efff)}
+#penDemoCanvas{background:radial-gradient(ellipse 92% 105% at 50% 42%,#2c3d78,#0e1738 78%)}
+#penDemoText{color:#17203f}
+.sectTitle{color:#e0e7ff}
+#btnAI{background:linear-gradient(165deg,#38bdf8,#2563eb)}
+#btn2P{background:linear-gradient(165deg,#c084fc,#7c3aed 55%,#db2777)}
+#btnOnline{background:linear-gradient(165deg,#2dd4bf,#0d9488 55%,#047857)}
+#modeChips .homeChip{background:linear-gradient(180deg,#ffffff,#e9efff);
+ box-shadow:0 5px 0 rgba(5,10,35,.45),0 12px 24px rgba(5,10,35,.35)}
+#modeChips .chipLab{color:#6366f1}
+#modeChips .chipName{color:#17203f}
+#modeChips .chipGo{color:#818cf8}
 </style>
 </head>
 <body>
