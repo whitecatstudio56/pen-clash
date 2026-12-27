@@ -1361,14 +1361,13 @@ function envById(id){for(var i=0;i<ENVS.length;i++)if(ENVS[i].id===id)return ENV
    FIGHT.v (0..1) rises the moment a pen charges and stays up
    through wind-up, lunge, impact and slide. While it is up:
    - board ambient effects fade right down (drawBoardAmbient),
-   - the desk dims toward the edges and a contrast pool sits
-     behind each pen (dark pool on bright boards, soft light
-     pool on dark boards) so pens + auras read against snow,
-     candy, rainbow, volcano, neon, haunted — anything,
+   - the desk dims only toward its far edges (NO shadow, NO
+     dark pool and NO halo smudge around the pens — the player
+     flagged those grey blobs as a bug),
    - aura colours are re-lit for the board (darkened/saturated
      on bright boards, lifted on dark ones, nudged off the
      board's own hue) with a contrast rim layer under the ribbon,
-   - each pen gets a dual halo + stronger outline (drawPenShape),
+   - each pen gets a crisp dual outline only (drawPenShape),
    - impact particles burst OUTWARD behind the pens (drawFx),
      so the pen bodies are always crisp on top.
    All cheap canvas fills — no shadowBlur, no extra allocation in
@@ -1443,31 +1442,22 @@ function fightPalette(au){
   rim:lum>.42?"#0b2239":"#ffffff",lum:lum};
  return fightPalCache[key]=pal;
 }
-/* desk dim + per-pen contrast pools, drawn over the board and its
-   ambient effects but under aim guide, trails, auras and pens */
+/* desk edge dim only — NO per-pen contrast pool, NO shadow blob
+   around the pens (player bug report: grey smudge pools on the
+   board). Clarity comes from the crisp pen outline, the aura
+   re-lighting and the ambient fade. Drawn over the board and its
+   ambient effects but under aim guide, trails, auras and pens. */
 function drawFightFocus(ctx,env){
  var v=FIGHT.v;if(v<.03)return;
- var lum=boardLum(env),p0=G.pens[0],p1=G.pens[1];
+ var p0=G.pens[0],p1=G.pens[1];
  var mx=(p0.x+p1.x)/2,my=(p0.y+p1.y)/2;
  ctx.save();
  rr(ctx,DESK.x,DESK.y,DESK.w,DESK.h,16);ctx.clip();
- var vg=ctx.createRadialGradient(mx,my,150,mx,my,640);
- vg.addColorStop(0,"rgba(8,14,24,"+(.08*v)+")");
- vg.addColorStop(.55,"rgba(8,14,24,"+(.15*v)+")");
- vg.addColorStop(1,"rgba(8,14,24,"+(.30*v)+")");
+ var vg=ctx.createRadialGradient(mx,my,260,mx,my,680);
+ vg.addColorStop(0,"rgba(8,14,24,0)");
+ vg.addColorStop(.62,"rgba(8,14,24,"+(.05*v)+")");
+ vg.addColorStop(1,"rgba(8,14,24,"+(.20*v)+")");
  ctx.fillStyle=vg;ctx.fillRect(DESK.x,DESK.y,DESK.w,DESK.h);
- var pool=lum>.56?"10,28,46":lum<.30?"255,255,255":"8,20,34";
- var poolA=(lum<.30?.15:.27)*v;
- for(var i=0;i<2;i++){var p=G.pens[i];if(p.alpha<=0)continue;
-  var rx=196,ry=76;
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.scale(1,ry/rx);
-  var pg=ctx.createRadialGradient(0,0,10,0,0,rx);
-  pg.addColorStop(0,"rgba("+pool+","+poolA+")");
-  pg.addColorStop(.62,"rgba("+pool+","+(poolA*.72)+")");
-  pg.addColorStop(1,"rgba("+pool+",0)");
-  ctx.fillStyle=pg;ctx.beginPath();ctx.arc(0,0,rx,0,6.283);ctx.fill();
-  ctx.restore();
- }
  ctx.restore();
 }
 
@@ -2739,22 +2729,10 @@ function drawPenShape(ctx,x,y,angle,len,skin,opts){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
  if(opts.squash){var sq=opts.squash;ctx.scale(1+sq*.07,1-sq*.3)}
  var fight=opts.fight||0;
- if(opts.shadow!==false){ctx.fillStyle="rgba(0,0,0,"+(.30+.22*fight)+")";ctx.beginPath();ctx.ellipse(4,wid*.62+3*fight,hl*.98,wid*(.5+.14*fight),0,0,6.283);ctx.fill()}
- /* ATTACK CLARITY halo: a soft dual rim along the WHOLE pen —
-    cap, body and head/tip — dark-outside/light-inside on bright
-    boards, light-outside/dark-inside on dark boards, so the full
-    silhouette separates from any desk while the aura flows
-    alongside it. Two round-cap strokes, no shadowBlur (no lag). */
- if(fight>.03){
-  var darkBoard=(opts.boardLum===undefined?.5:opts.boardLum)<.42;
-  ctx.lineCap="round";
-  ctx.strokeStyle=darkBoard?"rgba(255,255,255,"+(.26*fight)+")":"rgba(9,26,42,"+(.32*fight)+")";
-  ctx.lineWidth=wid+13*fight+3;
-  ctx.beginPath();ctx.moveTo(-hl+3,0);ctx.lineTo(hl-3,0);ctx.stroke();
-  ctx.strokeStyle=darkBoard?"rgba(8,18,28,"+(.24*fight)+")":"rgba(255,255,255,"+(.34*fight)+")";
-  ctx.lineWidth=wid+6*fight+1.5;
-  ctx.beginPath();ctx.moveTo(-hl+3,0);ctx.lineTo(hl-3,0);ctx.stroke();
- }
+ if(opts.shadow===true){ctx.fillStyle="rgba(0,0,0,.30)";ctx.beginPath();ctx.ellipse(4,wid*.62,hl*.98,wid*.5,0,0,6.283);ctx.fill()} /* preview cards only — gameplay pens cast NO shadow (player bug report) */
+ /* NO halo capsule around the pen (it read as a grey shadow
+    smudge on pale boards — player bug report). The crisp dual
+    outline below + re-lit aura carry the clarity. */
  if(skin.pat==="glow"||skin.id==="neon"){ctx.globalAlpha=.16+Math.sin(G.time*6)*.06;ctx.fillStyle=skin.c1;
   rr(ctx,-hl,-wid*.85,len,wid*1.7,wid*.85);ctx.fill();ctx.globalAlpha=1}
  /* body */
@@ -4665,8 +4643,8 @@ function render(){
    if(spdA>40)auraA=Math.atan2(p.vy,p.vx);
   }
   drawAura(ctx,i,drawX,drawY,auraA);
-  /* pen body crisp on top of its aura, with the fight halo/outline
-     scaled by focus so head, body and cap read on every board */
+  /* pen body crisp on top of its aura, NO shadow/halo — the
+     fight-scaled dual outline keeps head, body and cap clear */
   drawPenShape(ctx,drawX,drawY,drawA,PEN_LEN,skinOf(i),{squash:p.squash,flash:p.flash,shine:G.phase==="aim"&&G.turn===i,shineOff:i*.7,fight:FIGHT.v,boardLum:boardLum(env)});
   ctx.restore();
  }
