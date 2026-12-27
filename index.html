@@ -18,18 +18,27 @@ button{font-family:inherit;cursor:pointer;border:0;min-height:40px;touch-action:
 button:disabled{opacity:.45;cursor:not-allowed}
 #app{position:relative;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#2b1a10,#170d07)}
 /* ---------- HUD ---------- */
-#hud{display:flex;align-items:center;gap:6px;padding:5px 8px;background:linear-gradient(180deg,rgba(43,26,16,.95),rgba(43,26,16,.85));color:#fff;z-index:5}
-/* one clear central scoreboard: YOU 3 — 0 FRIEND, each side tinted
-   with its own pen colour so points are never ambiguous */
-#scoreboard{flex:1 1 auto;display:flex;align-items:stretch;justify-content:center;min-width:0}
-#scoreboardInner{display:flex;align-items:center;gap:2px;width:min(470px,100%);background:rgba(0,0,0,.34);
- border:1.5px solid rgba(255,226,180,.32);border-radius:15px;padding:3px 5px;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.35);max-width:100%}
-.pcard{--side:#42a5f5;flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:6px;border-radius:12px;
+#hud{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+ padding:5px 8px;background:linear-gradient(180deg,rgba(43,26,16,.95),rgba(43,26,16,.85));color:#fff;z-index:8}
+.hudSide{display:flex;align-items:center;gap:6px;min-width:0}
+.hudSide.left{justify-self:start}.hudSide.right{justify-self:end}
+/* Proper centred sports scoreboard, top-centre of the match screen:
+   [avatar YOU] 3 — VS — 0 [FRIEND avatar], glossy, each side tinted
+   with its own pen colour, turn side highlighted. Compact height,
+   in the HUD only — never over the board or pens. */
+#scoreboard{grid-column:2;display:flex;align-items:stretch;justify-content:center;min-width:0}
+#scoreboardInner{display:flex;align-items:center;gap:2px;width:min(480px,calc(100vw - 16px));
+ background:linear-gradient(180deg,rgba(255,240,210,.24),rgba(58,32,54,.55) 52%,rgba(24,12,8,.72));
+ border:1.5px solid rgba(255,226,180,.45);border-radius:16px;padding:3px 5px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.45);max-width:100%}
+.pcard{--side:#42a5f5;flex:1 1 0;display:flex;align-items:center;justify-content:flex-start;gap:6px;border-radius:12px;
  padding:2px 8px 2px 4px;min-width:0;border:2px solid transparent;
- background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
- box-shadow:inset 0 -3px 0 var(--side);transition:box-shadow .25s,background .25s,border-color .25s}
-#card1{padding:2px 4px 2px 8px;text-align:right;justify-content:flex-start}
+ background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--side) 30%,rgba(255,255,255,.10)),color-mix(in srgb,var(--side) 12%,transparent));
+ box-shadow:inset 0 -3px 0 var(--side),inset 0 1px 0 rgba(255,255,255,.25);transition:box-shadow .25s,background .25s,border-color .25s}
+.pcard .score{margin-left:auto}
+#card1{padding:2px 4px 2px 8px;text-align:right;justify-content:flex-end}
+#card1 .score{margin-left:0;margin-right:auto}
 .avatar svg{display:block}
 .pcard.turn .avatar{animation:avBounce .62s ease-in-out infinite alternate}
 .avatar.talk{animation:avTalk .45s cubic-bezier(.2,1.8,.4,1)}
@@ -47,8 +56,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pchip .ready{color:#8dff9a}.pchip .cool{color:#ffc4c4}
 .score{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-size:26px;font-weight:700;min-width:26px;
  text-align:center;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 14px var(--side)}
-.sbMid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3px;flex:none}
-.sbDash{font-family:Fredoka,system-ui,sans-serif;font-size:18px;font-weight:700;color:#ffe2b8;line-height:1}
+.sbMid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;flex:none}
+.sbDash{font-family:Fredoka,system-ui,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.8px;
+ color:#5b3b00;line-height:1;background:linear-gradient(180deg,#ffe9a8,#ffb300);
+ border-radius:999px;padding:4px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(0,0,0,.4)}
 #turnPill{display:none}
 #netPill{display:none;font-size:9.5px;font-weight:800;color:#bff3d8;white-space:nowrap;line-height:1.25}
 .iconBtn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.15);color:#fff;font-size:18px;flex:none;display:grid;place-items:center;
@@ -60,17 +71,38 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* ---------- Stage ---------- */
 #stage{position:relative;flex:1;min-height:0}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#banner{display:none;position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(.8);background:rgba(255,255,255,.95);color:#17302e;font-weight:900;font-size:clamp(19px,4.5vw,34px);padding:12px 26px;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.2,1.6,.4,1);text-align:center;z-index:4;max-width:92%}
-#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* Round-winner banner: shown EVERY round in EVERY mode (VS Computer,
+   2 Players, Online host + guest) the moment a pen falls. It must
+   actually render — display is toggled by .show, never left none. */
+#banner{display:none;position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.8);background:rgba(255,255,255,.95);color:#17302e;font-weight:900;font-size:clamp(19px,4.5vw,34px);padding:12px 26px;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.2,1.6,.4,1);text-align:center;z-index:7;max-width:94%}
+#banner.show{display:block;opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner small{display:block;font-size:13px;font-weight:700;color:#5a6d6a;margin-top:2px}
 #banner.win{background:linear-gradient(165deg,#fff8e1,#ffd54f 55%,#ffb300);color:#4e2c00;
- font-size:clamp(34px,9vw,58px);letter-spacing:.5px;padding:18px 34px;border-radius:24px;
- box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.85);
+ width:min(540px,88%);letter-spacing:.4px;padding:16px 22px 18px;border-radius:26px;
+ border:3px solid rgba(255,255,255,.85);
+ box-shadow:0 22px 54px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.9);
  text-shadow:0 2px 0 rgba(255,255,255,.55)}
 #banner.win small{font-size:clamp(14px,3.6vw,19px);color:#6d4c00;margin-top:4px}
 #banner.win.show{animation:winPop .55s cubic-bezier(.2,1.7,.4,1)}
-@keyframes winPop{0%{transform:translate(-50%,-50%) scale(.4) rotate(-3deg)}
- 60%{transform:translate(-50%,-50%) scale(1.12) rotate(1.5deg)}
+.winChar{display:flex;align-items:center;justify-content:center;gap:10px}
+.winChar .winFace{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#fff;
+ border:4px solid var(--pen,#ffb300);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.winChar .winTrophy{font-size:40px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.winTitle{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;
+ font-size:clamp(30px,8.4vw,52px);line-height:1.05;margin-top:6px}
+.winPen{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;
+ font-size:clamp(13.5px,3.8vw,17px);font-weight:900;color:#6d4c00;margin-top:7px}
+.winPenDot{width:36px;height:14px;border-radius:99px;flex:none;border:2px solid rgba(78,44,0,.55);
+ box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.7)}
+.winScore{display:inline-block;margin-top:10px;background:rgba(78,44,0,.88);color:#ffe9a8;
+ font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;letter-spacing:.6px;
+ font-size:clamp(17px,5vw,24px);padding:7px 20px;border-radius:999px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3);text-shadow:none}
+@media (max-height:540px){#banner{top:42%}#banner.win{padding:10px 16px 12px}
+ .winChar .winFace{width:46px;height:46px}.winChar .winTrophy{font-size:30px}
+ .winTitle{font-size:clamp(24px,6.5vw,38px)}.winScore{margin-top:6px;padding:5px 16px}}
+@keyframes winPop{0%{transform:translate(-50%,-50%) scale(.55) rotate(-2deg)}
+ 60%{transform:translate(-50%,-50%) scale(1.05) rotate(1deg)}
  100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){#banner.win.show,#winnerCat{animation:none}}
 /* ---------- Robot pen reveal ----------
@@ -152,11 +184,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .modeBtn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .modeBtn small{display:block;font-size:11px;font-weight:700;opacity:.92;margin-top:3px}
 .modeBtn .big{display:block;font-size:34px;margin-bottom:5px}
-#btnAI{background:linear-gradient(160deg,#42a5f5,#1565c0)}
-#btn2P{background:linear-gradient(160deg,#ff8a50,#d84315)}
-#btnOnline{background:linear-gradient(160deg,#26c6a2,#00796b)}
+#btnAI{background:linear-gradient(160deg,#6fc3ff,#2196f3 52%,#1256a8)}
+#btn2P{background:linear-gradient(160deg,#ffb74d,#f4511e 55%,#bf360c)}
+#btnOnline{background:linear-gradient(160deg,#4fe3c0,#00a884 52%,#00695c)}
+.modeBtn{box-shadow:0 5px 0 rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -10px 18px rgba(0,0,0,.18)}
 .sectTitle{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-weight:900;font-size:15px}
-.gridLabel{grid-column:1/-1;font-weight:900;font-size:12.5px;letter-spacing:.6px;color:#ffe082;padding:7px 2px 1px}
+.gridLabel{grid-column:1/-1;font-weight:900;font-size:12.5px;letter-spacing:.6px;color:#ffe082;padding:7px 2px 1px;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .brandLabel{font-size:11px;color:#a7ffeb;padding-top:6px}
 .sectTitle .sp{flex:1}
 .seg{display:flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px;gap:2px}
@@ -169,7 +202,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    :active (it repainted cards under the finger mid-scroll). */
 .pickCard{min-height:96px;background:#fff;color:#17302e;border-radius:15px;padding:7px;text-align:left;position:relative;border:3px solid transparent;content-visibility:auto;contain-intrinsic-size:auto 106px auto 102px}
 .pickCard:active{background:#fff3d6}
-.pickCard.sel{border-color:#ff8f00;box-shadow:inset 0 0 0 2px #ffd54f;background:#fff8e1}
+.pickCard.sel{border-color:var(--aura,#ff8f00);box-shadow:inset 0 0 0 2px #ffd54f,0 6px 18px rgba(0,0,0,.35);background:#fff8e1}
 .pickCard img{width:100%;height:38px;display:block;border-radius:9px;background:linear-gradient(180deg,#f3e2c2,#e2c491);pointer-events:none;-webkit-user-drag:none;user-select:none}
 .pickCard.envCard{min-height:104px;contain-intrinsic-size:auto 106px auto 104px}.pickCard.envCard img{height:52px}
 .pickCard .nm{font-weight:900;font-size:12px;margin-top:5px;line-height:1.1}
@@ -219,10 +252,35 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .warn{font-size:11px;color:#8d6e63;font-weight:700}
 .topBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .topBtns .bigBtn{margin:0}
-/* emoji + message panel (all modes) */
+/* Emoji/message bubbles: small pills anchored to the sender's
+   scoreboard avatar in the top HUD area — NEVER on the board, never
+   over a pen, the desk edge, aim chevrons or the drag area, and
+   pointer-events:none so they can never intercept a touch. */
+.chatBubble{position:absolute;z-index:12;display:flex;align-items:center;gap:6px;
+ max-width:min(46vw,262px);padding:5px 11px 5px 6px;border-radius:999px;
+ background:rgba(255,255,255,.97);color:#263238;font-weight:800;font-size:14.5px;line-height:1.2;
+ border:2.5px solid var(--bub,#42a5f5);box-shadow:0 8px 22px rgba(0,0,0,.38);
+ opacity:0;transform:translateY(-5px) scale(.85);pointer-events:none;
+ transition:opacity .22s ease,transform .26s cubic-bezier(.2,1.6,.4,1)}
+.chatBubble.show{opacity:1;transform:none}
+.chatBubble .bubFace{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;
+ background:#fff;border:2px solid var(--bub,#42a5f5)}
+.chatBubble .bubText{overflow-wrap:anywhere}
+.chatBubble.emojiOnly{font-size:24px;padding:4px 12px 4px 6px}
+.chatBubble::before{content:"";position:absolute;width:11px;height:11px;background:rgba(255,255,255,.97);
+ border-top:2.5px solid var(--bub,#42a5f5);border-left:2.5px solid var(--bub,#42a5f5)}
+.chatBubble.below::before{top:-7px;transform:rotate(45deg)}
+.chatBubble.below.side0::before{left:16px}
+.chatBubble.below.side1::before{right:16px}
+.chatBubble.beside.side0::before{left:-7px;top:50%;margin-top:-6px;transform:rotate(-45deg)}
+.chatBubble.beside.side1::before{right:-7px;top:50%;margin-top:-6px;transform:rotate(135deg)}
+@media (prefers-reduced-motion:reduce){.chatBubble{transition:opacity .15s ease;transform:none}}
+/* emoji + message panel (all modes): compact, closes on send, on ✕,
+   on tapping the board, on shooting, and by itself after a few
+   seconds — it never sits over the board while play continues */
 #chatPanel{position:absolute;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
- z-index:8;width:min(318px,calc(100vw - 20px));background:linear-gradient(180deg,#fffefa,#ffefd2);
- border:2px solid rgba(255,183,77,.65);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.45);padding:11px 12px;display:none}
+ z-index:8;width:min(300px,calc(100vw - 20px));background:linear-gradient(180deg,#fffefa,#ffefd2);
+ border:2px solid rgba(255,183,77,.65);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.45);padding:10px 11px;display:none}
 #chatPanel.open{display:block;animation:popIn .26s cubic-bezier(.2,1.6,.4,1) both}
 #chatHead{display:flex;align-items:center;gap:8px}
 #chatPanel h3{margin:0;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:16px;color:#4e2c00;flex:1}
@@ -233,11 +291,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #senderSeg button{border-radius:99px;padding:5px 12px;background:transparent;color:#6d4c00;font-weight:900;font-size:12px;min-height:32px}
 #senderSeg button.sel{background:#ff8f00;color:#fff}
 .emojiRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:9px 0 3px}
-.emojiRow button{font-size:25px;height:48px;border-radius:13px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.emojiRow button{font-size:23px;height:42px;border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .emojiRow button:active{transform:scale(.9);background:#fff3d6}
 #quickRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
-#quickRow button{padding:10px 6px;border-radius:13px;background:#fff;color:#33200e;font-weight:900;font-size:13.5px;
- box-shadow:0 2px 0 rgba(0,0,0,.14);min-height:42px}
+#quickRow button{padding:8px 6px;border-radius:12px;background:#fff;color:#33200e;font-weight:900;font-size:13px;
+ box-shadow:0 2px 0 rgba(0,0,0,.14);min-height:38px}
 #quickRow button:active{transform:scale(.95);background:#fff3d6}
 #chatRow{display:flex;gap:6px}
 #chatInput{flex:1;border:2px solid #cfd8dc;border-radius:12px;padding:9px;font-family:inherit;font-size:14px;min-width:0;background:#fff}
@@ -247,17 +305,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:rgba(20,40,38,.94);color:#fff;font-weight:800;font-size:13px;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all .25s;z-index:20;max-width:92%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media (max-width:640px){
- /* phone: scoreboard gets its own full-width row (names never
-    truncate), buttons sit on a second row — emoji/message left,
-    pause/exit right */
- #hud{flex-wrap:wrap;gap:4px 6px;padding:5px 8px 6px}
- #scoreboard{flex:1 1 100%;order:1}
- #emojiBtn{order:2}#chatBtn{order:3;margin-right:auto}
- #pauseBtn{order:4}#exitBtn{order:5}
+ /* phone: centred scoreboard gets its own full-width top row
+    (names never truncate), buttons sit on a second row —
+    emoji/message left, pause/exit right */
+ #hud{grid-template-columns:1fr 1fr;gap:4px 6px;padding:5px 8px 6px}
+ #scoreboard{grid-column:1/-1;grid-row:1}
+ .hudSide.left{grid-column:1;grid-row:2}.hudSide.right{grid-column:2;grid-row:2}
  .pcard{gap:6px;padding:2px 9px 2px 4px}#card1{padding:2px 4px 2px 9px}
  .avatar{width:26px;height:26px;font-size:15px}
  .pname{font-size:13px;letter-spacing:.2px}.pchip{font-size:10px}
- .score{font-size:25px;min-width:24px}.sbDash{font-size:18px}
+ .score{font-size:25px;min-width:24px}.sbDash{font-size:12px;padding:3.5px 7px}
  .iconBtn{width:40px;height:36px;font-size:18px;border-radius:11px}
  #exitBtn{padding:0 11px;font-size:13px}
  .pwname{display:none}
@@ -341,9 +398,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
  font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:14px;box-shadow:0 4px 0 #c79a1d}
 
 #menu{background:
- radial-gradient(ellipse 110% 46% at 50% -6%,rgba(255,190,110,.22),rgba(255,190,110,0) 62%),
+ radial-gradient(ellipse 110% 46% at 50% -6%,rgba(255,190,110,.24),rgba(255,190,110,0) 62%),
+ radial-gradient(ellipse 90% 52% at 88% 30%,rgba(38,198,162,.13),rgba(38,198,162,0) 64%),
+ radial-gradient(ellipse 80% 46% at 8% 72%,rgba(111,195,255,.10),rgba(111,195,255,0) 62%),
  radial-gradient(ellipse 120% 60% at 50% 112%,rgba(0,0,0,.55),rgba(0,0,0,0) 60%),
- linear-gradient(180deg,#33200f,#1d1109 55%,#140b06)}
+ linear-gradient(180deg,#38240f,#20130a 55%,#150c06)}
 .menuInner{max-width:860px;padding:14px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .menuHead{gap:12px}
 #menuCat{flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));animation:bob 2.2s ease-in-out infinite}
@@ -450,7 +509,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 
 /* step screens: full height, grid flexes, NEXT pinned at the bottom */
-#stepPen.on,#stepBoard.on,#stepMode.on{display:flex;flex-direction:column;min-height:calc(100dvh - 32px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#stepPen.on,#stepBoard.on,#stepMode.on{display:flex;flex-direction:column;height:calc(100dvh - 32px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-height:540px){
+ /* short landscape: compact header/demo/filter/NEXT so NEXT is
+    always on screen and only the middle grid scrolls */
+ #stepPen.on,#stepBoard.on,#stepMode.on{height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .stepBar{margin:0 0 7px}.stepTitle{font-size:19px}
+ #lvFilter{margin-bottom:6px}#lvFilter button{padding:5px 2px}
+ .nextBtn{margin-top:8px;padding:11px;font-size:17px}
+ .cardRow{padding:8px}
+}
 .stepBar{margin:2px 0 12px;flex-wrap:nowrap}
 .backBtn{background:rgba(255,226,180,.14);border:1.5px solid rgba(255,226,180,.3);border-radius:15px}
 .stepTitle{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:23px;color:#fff3df;white-space:nowrap}
@@ -485,19 +553,25 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:linear-gradient(160deg,#78909c,#455a64);box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .lvBadge.lvMid{background:linear-gradient(160deg,#ab47bc,#6a1b9a)}
 .lvBadge.lvHigh{background:linear-gradient(160deg,#ff8a50,#d84315);box-shadow:0 2px 10px rgba(255,112,67,.65),inset 0 1px 0 rgba(255,255,255,.55)}
-.lvStars{font-size:9.5px;letter-spacing:1.6px;color:#f9a825;line-height:1;margin-top:3px;white-space:nowrap}
+.lvStars{font-size:9.5px;letter-spacing:1.6px;color:#f9a825;line-height:1.35;margin-top:2px;white-space:nowrap}
 #lvFilter{display:flex;gap:7px;margin:0 0 9px}
 #lvFilter button{flex:1;border-radius:99px;padding:8px 2px;font-weight:900;font-size:11.5px;white-space:nowrap;color:#ffe9c4;
  background:rgba(255,226,180,.12);border:1.5px solid rgba(255,226,180,.28);transition:all .15s}
 #lvFilter button.sel{background:#ffd54f;color:#5b3b00;border-color:#ffd54f}
 #lvFilter button:active{transform:scale(.95)}
 #stepPen{position:relative}
-#penDemo{--aura:#42a5f5;position:fixed;left:14px;right:14px;max-width:640px;margin:0 auto;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;display:none;
- align-items:center;gap:8px;padding:8px 12px 8px 4px;border-radius:20px;pointer-events:none;
+/* Selected-pen aura demo: a dedicated slot at the TOP of the pen
+   screen, under the title/step dots. It is in normal flow with a
+   reserved height, so the grid scrolls in the middle and the NEXT
+   button at the bottom is always fully visible and tappable while
+   the demo plays — the animation never covers NEXT. */
+#penDemo{--aura:#42a5f5;flex:none;display:flex;height:106px;margin:0 0 9px;
+ align-items:center;gap:8px;padding:6px 12px 6px 4px;border-radius:20px;pointer-events:none;
  background:linear-gradient(180deg,#fffdf6,#ffefd2);border:3px solid var(--aura);
- box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 24px var(--aura)}
-#penDemo.show{display:flex;animation:rrCardIn2 .3s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes rrCardIn2{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+ box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 20px var(--aura)}
+#penDemo.show{animation:rrCardIn2 .3s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rrCardIn2{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (max-height:540px){#penDemo{height:78px;margin-bottom:7px}#penDemoCanvas{height:64px!important}}
 #penDemoCanvas{flex:1;min-width:0;height:92px;display:block}
 #penDemoText{width:122px;flex:none;color:#33200e}
 #penDemoName{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:700;font-size:16px;line-height:1.12}
@@ -640,21 +714,27 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
 <body>
 <div id="app">
   <div id="hud">
+    <div class="hudSide left">
+      <button class="iconBtn" id="emojiBtn" title="Emoji" aria-label="Send emoji">😀</button>
+      <button class="iconBtn" id="chatBtn" title="Message" aria-label="Send message">💬</button>
+    </div>
     <div id="scoreboard" aria-label="Score">
       <div id="scoreboardInner">
         <div class="pcard" id="card0"><div class="avatar" id="av0">🖊️</div><div class="pinfo"><div class="pname" id="name0">YOU</div><div class="pchip" id="chip0"></div></div><div class="score" id="score0">0</div></div>
-        <div class="sbMid"><span class="sbDash">—</span><span id="netPill"></span></div>
+        <div class="sbMid"><span class="sbDash">VS</span><span id="netPill"></span></div>
         <div class="pcard" id="card1"><div class="score" id="score1">0</div><div class="pinfo"><div class="pname" id="name1">ROBOT</div><div class="pchip" id="chip1"></div></div><div class="avatar" id="av1">🤖</div></div>
       </div>
     </div>
-    <button class="iconBtn" id="emojiBtn" title="Emoji" aria-label="Send emoji">😀</button>
-    <button class="iconBtn" id="chatBtn" title="Message" aria-label="Send message">💬</button>
-    <button class="iconBtn" id="pauseBtn" title="Pause" aria-label="Pause">⏸</button>
-    <button class="iconBtn" id="exitBtn" title="Exit game" aria-label="Exit game">🚪 EXIT</button>
+    <div class="hudSide right">
+      <button class="iconBtn" id="pauseBtn" title="Pause" aria-label="Pause">⏸</button>
+      <button class="iconBtn" id="exitBtn" title="Exit game" aria-label="Exit game">🚪 EXIT</button>
+    </div>
+    <div class="chatBubble side0" id="bubble0" role="status" aria-live="polite"></div>
+    <div class="chatBubble side1" id="bubble1" role="status" aria-live="polite"></div>
   </div>
   <div id="stage">
     <canvas id="game"></canvas>
-    <div id="banner"></div>
+    <div id="banner" role="status" aria-live="assertive"></div>
     <button id="robotReveal" type="button" aria-label="Robot pen reveal. Tap to skip.">
       <span class="rrHead"><span class="rrBot" aria-hidden="true">🤖</span><span class="rrTitle">ROBOT CHOSE</span><span class="rrSkip">TAP TO SKIP ›</span></span>
       <span class="rrPenWrap"><canvas id="robotRevealPen" width="880" height="304" aria-hidden="true"></canvas></span>
@@ -720,6 +800,10 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
           </div>
           <div class="dots" id="penDots"><i class="on"></i><i></i><i></i></div>
         </div>
+        <div id="penDemo" aria-hidden="true">
+          <canvas id="penDemoCanvas" width="560" height="190"></canvas>
+          <div id="penDemoText"><div id="penDemoName"></div><div id="penDemoLv"></div><span id="penDemoPow"></span></div>
+        </div>
         <div id="lvFilter">
           <button data-lv="0" class="sel">ALL</button>
           <button data-lv="1">★ Lv 1–4</button>
@@ -727,10 +811,6 @@ body.tabHidden #btnPlay::after,body.tabHidden #menuCat,
           <button data-lv="3">★★★ Lv 8–10</button>
         </div>
         <div class="cardRow" id="penRow"></div>
-        <div id="penDemo" aria-hidden="true">
-          <canvas id="penDemoCanvas" width="560" height="190"></canvas>
-          <div id="penDemoText"><div id="penDemoName"></div><div id="penDemoLv"></div><span id="penDemoPow"></span></div>
-        </div>
         <button class="nextBtn" id="penNext">NEXT · BOARD →</button>
       </div>
       <!-- STEP 2: BOARD -->
@@ -1166,6 +1246,22 @@ var SHAPE_GLYPH={star:"✦",drop:"💧",bubble:"○",crystal:"◆",streak:"➤",
   /* --- unique aura palette (primary unique on its own) --- */
   var au=AURA[s.id];
   if(!au){au=AURA[s.id]={k:"sparkle",c:[s.c2,s.c1,s.ac],s:"star"}}
+  /* Bangladeshi + World pens get the same rich, vivid aura colours
+     as the fantasy pens: no washed-out pale/grey ribbons. The hue
+     family (and any second identity colour, e.g. gold) is kept —
+     only saturation/lightness are lifted into the fantasy range.
+     Runs before the uniqueness nudge, so palettes stay 122-unique. */
+  if(s.grp==="bd"||s.grp==="world"){
+   var satFloor=au.k==="mist"?.42:au.k==="shield"?.5:.6;
+   var mH=hexHsl(au.c[0]),lH=hexHsl(au.c[1]),cH=hexHsl(au.c[2]);
+   if(mH[1]<.14){var acH=hexHsl(s.ac);mH[0]=acH[1]>=.14?acH[0]:(idx*47)%360}
+   au.c[0]=hslHex(mH[0],Math.max(mH[1],satFloor),clamp(mH[2],.40,.56));
+   if(lH[1]<.14)lH[0]=mH[0]+((idx%5)-2)*7;
+   au.c[1]=hslHex(lH[0],Math.max(lH[1],.52),clamp(lH[2],.64,.78));
+   if(cH[1]>=.5)au.c[2]=hslHex(cH[0],cH[1],clamp(cH[2],.68,.84));
+   else{if(cH[1]<.12)cH[0]=mH[0];
+    au.c[2]=hslHex(cH[0],Math.max(cH[1],.42),.90)}
+  }
   var pal0=au.c.slice();n=0;
   while(seenAuraMain[au.c[0]]||seenAuraPal[au.c.join("|")]){
    n++;var k3=Math.ceil(n/2),sg=n%2?1:-1;
@@ -1431,8 +1527,10 @@ function levelOf(i){return powerLevel(skinOf(i))}
 function levelStars(lv){
  var out="";for(var i=1;i<=10;i++)out+=i<=lv?"★":"☆";return out;
 }
-/* effect spectacle scale: Lv 2 clean/simple .. Lv 10 spectacular */
-function fxScale(lv){return .6+lv*.07}
+/* effect spectacle scale: EVERY pen gets the full beautiful aura
+   (all ribbon layers, streamers, slash arcs, shards); level only
+   widens/brightens it — Lv 1 clean-beautiful .. Lv 10 spectacular */
+function fxScale(lv){return .82+lv*.05}
 function massOf(i){var t=powerOf(i).t;if(t==="heavy")return 1.35;if(t==="anchor")return 1.6;if(t==="diamond")return 1.3;if(t==="feather")return .7;if(t==="grip")return 1.15;if(t==="shield"&&G.skin[i]==="crown")return 1.25;return 1}
 /* Strong desk friction: fast dramatic lunge, but the slide stops in
    ~250px at full power, so a centre pen survives one hard hit. */
@@ -1467,7 +1565,7 @@ function setCharge(by,grab,aim,power,remote){
  FLICK.pull=18+232*Math.pow(clamp((FLICK.power-6)/94,0,1),1/.9);
  G.aim[by]=aim;G.power[by]=FLICK.power;G.grab[by]=FLICK.grab;
  var pen=G.pens[by];pen.auraPow=FLICK.power;
- pen.aura=Math.max(pen.aura,.24+FLICK.power/100*.58);
+ pen.aura=Math.max(pen.aura,.30+FLICK.power/100*.55);
 }
 function clearCharge(by){
  if(by===undefined||FLICK.by===by){FLICK.active=false;FLICK.id=null;FLICK.by=-1;FLICK.pull=0;FLICK.remote=false}
@@ -1490,8 +1588,10 @@ function spawnParticle(x,y,vx,vy,life,size,color,shape,grav){
  if(G.particles.length>=particleCap())G.particles.shift();
  G.particles.push({x:x,y:y,vx:vx,vy:vy,life:life,max:life,size:size,color:color,shape:shape||"dot",grav:grav||0,rot:Math.random()*6.28,vr:(Math.random()-.5)*10});
 }
+var fxMul=1; /* powerFx scale — a plain number, no closure wrapping in the strike path */
 function burst(x,y,n,colors,speed,size,shape,spread,grav){
- n=Math.round(n*(QUALITY.level===2?1:QUALITY.level===1?.65:.4));if(REDUCED)n=Math.min(n,8);
+ n=Math.round(n*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.65:.4));if(REDUCED)n=Math.min(n,8);
+ size*=fxMul;
  for(var i=0;i<n;i++){var a=Math.random()*6.283,s=speed*(.35+Math.random()*.85);
   var d=(spread||0)*(.55+Math.random()*.8); /* start away from the pens, not on top of them */
   spawnParticle(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.cos(a)*s,Math.sin(a)*s,.35+Math.random()*.5,size*(.6+Math.random()*.9),colors[i%colors.length],shape||"star",grav===undefined?260:grav);}
@@ -1499,7 +1599,8 @@ function burst(x,y,n,colors,speed,size,shape,spread,grav){
 /* Radiating speed-line streaks — the non-circular shockwave. No ring /
    halo / circle outlines anywhere in the aura or impact effects. */
 function streakBurst(x,y,n,color,speed,size){
- n=Math.round(n*(QUALITY.level===2?1:QUALITY.level===1?.7:.45));if(REDUCED)n=Math.min(n,5);
+ n=Math.round(n*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.7:.45));if(REDUCED)n=Math.min(n,5);
+ size*=fxMul;
  for(var i=0;i<n;i++){var a=(i/n)*6.283+Math.random()*.35,d=24+Math.random()*38;
   spawnParticle(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.cos(a)*speed*(.7+Math.random()*.6),
    Math.sin(a)*speed*(.7+Math.random()*.6),.22+Math.random()*.16,size,color,"streak",0);
@@ -1518,9 +1619,9 @@ function impactFx(x,y,strength,attacker){
  var szMul=[1,.62,1.55,1,.8,1.15,1.3][style];
  var grav=[260,300,240,260,120,-70,520][style];
  var cols=au.k==="rainbow"?(au.rainbow||au.c):[au.c[0],au.c[1],au.c[2],"#ffffff"];
- burst(x,y,(12+s*20)*fx*nMul,cols,(220+s*350)*(.85+fx*.18)*spMul,
+ burst(x,y,(15+s*23)*fx*nMul,cols,(220+s*350)*(.85+fx*.18)*spMul,
   (3.2+s*3.4)*fx*szMul,au.s,(style===3?34:18)+s*24,grav);
- burst(x,y,(6+s*9)*fx*nMul,["#ffd54f","#ffffff",au.c[1]],(180+s*250)*spMul,
+ burst(x,y,(8+s*11)*fx*nMul,["#ffd54f","#ffffff",au.c[1]],(180+s*250)*spMul,
   (2.6+s*2.4)*fx*szMul,style%2?au.s:"star",22+s*26,grav);
  /* elemental splash streaks instead of a shockwave ring */
  streakBurst(x,y,(7+s*6)*fx*(style===4?1.7:1),au.c[0],(380+s*420)*spMul,(3.6+s*3.4)*fx);
@@ -1536,11 +1637,10 @@ function impactFx(x,y,strength,attacker){
  floater(x,y-48,word,strength>450?"#e64a19":"#5b3b00",22+s*20);
 }
 function powerFx(player,kind,x,y){
- var sk=skinOf(player),cols=[sk.c1,sk.ac,"#ffffff"],fx=fxScale(levelOf(player));
- /* burst/streak counts below are pre-scaled by wrapping the spawners */
- var _burst=burst,_streak=streakBurst;
- burst=function(x2,y2,n,c,sp,sz,sh,spread){_burst(x2,y2,n*fx,c,sp,sz*fx,sh,spread)};
- streakBurst=function(x2,y2,n,c,sp,sz){_streak(x2,y2,n*fx,c,sp,sz*fx)};
+ var sk=skinOf(player),cols=[sk.c1,sk.ac,"#ffffff"];
+ /* burst/streak counts+size scale via fxMul — zero allocation here,
+    so the attack moment never stutters on GC or closure creation */
+ fxMul=fxScale(levelOf(player));
  if(kind==="fire"||kind==="dragon"){burst(x,y,22,["#ff7043","#ffd54f","#e64a19"],280,5,"flame",16);streakBurst(x,y,9,"rgba(255,112,67,.9)",420,4.4)}
  else if(kind==="ice"){burst(x,y,20,["#b3e5fc","#ffffff","#4fc3f7"],230,4.4,"crystal",16);streakBurst(x,y,9,"rgba(129,212,250,.9)",380,3.8)}
  else if(kind==="shock"){streakBurst(x,y,13,"rgba(255,213,79,.9)",560,5);streakBurst(x,y,9,"rgba(255,255,255,.85)",430,3.8);burst(x,y,18,cols,320,3.8,"star",16);if(!REDUCED)G.shake=Math.max(G.shake,8)}
@@ -1549,7 +1649,7 @@ function powerFx(player,kind,x,y){
  else if(kind==="rainbow"){burst(x,y,22,["#ef5350","#ffee58","#66bb6a","#42a5f5","#ab47bc"],300,4.4,"star",16)}
  else if(kind==="double"){burst(x,y,12,["#ffee58","#ffffff"],260,3.8,"bolt",14)}
  else burst(x,y,13,cols,240,3.8,"star",14);
- burst=_burst;streakBurst=_streak;
+ fxMul=1;
 }
 function confettiFx(){
  var cols=["#ef5350","#ffd54f","#42a5f5","#66bb6a","#ab47bc","#ff8a50"];
@@ -1916,8 +2016,8 @@ var BOARD_FX={ /* id: [kind, colour1, colour2, speed, count] */
 function drawBoardAmbient(ctx,env,t,preview){
  var fx=BOARD_FX[env.id]||BOARD_FX.classic;
  var kind=fx[0],c1=fx[1],c2=fx[2],spd=fx[3];
- var n=Math.round(fx[4]*(preview?.85:QUALITY.level===2?1:.55));
- var dim=preview?1.12:(FLICK.active?.2:(G.phase==="windup"||G.phase==="move"||G.phase==="fall")?.55:1);
+ var n=Math.round(fx[4]*(preview?1.15:QUALITY.level===2?1.5:.85));
+ var dim=preview?1.3:(FLICK.active?.2:(G.phase==="windup"||G.phase==="move"||G.phase==="fall")?.55:1);
  var i,x,y,r,a;
  function wrap(v,m){return ((v%m)+m)%m}
  function nearFade(px,py){
@@ -2011,6 +2111,23 @@ function drawBoardAmbient(ctx,env,t,preview){
  }
  /* ---- desk layer, clipped inside the edge ---- */
  ctx.beginPath();rr(ctx,DESK.x+13,DESK.y+13,DESK.w-26,DESK.h-26,12);ctx.clip();
+ /* layered depth (every board): soft colour-wash glows in the
+    board's own two effect colours + a slow far layer of drifting
+    motes behind the themed near layer. Behind pens, near-faded,
+    dimmed while dragging — pens/edge/aim stay perfectly readable. */
+ for(i=0;i<4;i++){
+  x=DESK.x+90+seeded(i*17+3)*(DESK.w-180)+Math.sin(t*.32+i*2.1)*34;
+  y=DESK.y+70+seeded(i*23+5)*(DESK.h-140)+Math.cos(t*.27+i*1.7)*26;
+  ctx.globalAlpha=.075*dim;ctx.fillStyle=i%2?c1:c2;ctx.beginPath();
+  ctx.ellipse(x,y,120+seeded(i*7)*70,64+seeded(i*11)*38,i*.7,0,6.283);ctx.fill();
+ }
+ for(i=0;i<16;i++){
+  x=DESK.x+26+wrap(seeded(i*29+7)*(DESK.w-52)+t*(5+seeded(i*3)*8)*spd,DESK.w-52);
+  y=DESK.y+28+seeded(i*31+11)*(DESK.h-56)+Math.sin(t*.9*spd+i*2.2)*12;
+  dot(x,y,7+seeded(i*5)*7,i%2?c1:c2,.10);
+  if(i%3===0)spark(x,y,1.6+seeded(i*2)*1.6,i%2?c2:c1,
+   .22+.4*Math.abs(Math.sin(t*2+i*1.9)));
+ }
  if(kind==="dust"||kind==="olddust"||kind==="librarydust"||kind==="pollen"){
   for(i=0;i<n;i++){
    x=DESK.x+24+wrap(seeded(i*3)*(DESK.w-48)+t*(7+seeded(i)*11)*spd,DESK.w-48);
@@ -2053,7 +2170,7 @@ function drawBoardAmbient(ctx,env,t,preview){
   if(kind==="underwater"){
    /* soft light rays slanting through the water */
    for(i=0;i<4;i++){var rx2=110+i*225+Math.sin(t*.6+i*1.8)*36;
-    ctx.globalAlpha=.115*dim;ctx.fillStyle="#e1f5fe";ctx.beginPath();
+    ctx.globalAlpha=.16*dim;ctx.fillStyle="#e1f5fe";ctx.beginPath();
     ctx.moveTo(rx2,DESK.y);ctx.lineTo(rx2+74,DESK.y);
     ctx.lineTo(rx2+196,DESK.y+DESK.h);ctx.lineTo(rx2+96,DESK.y+DESK.h);
     ctx.closePath();ctx.fill();}
@@ -2142,7 +2259,7 @@ function drawBoardAmbient(ctx,env,t,preview){
   }
   for(i=0;i<n;i++){var ep=risePos(i,kind==="embers"?64:40,17);
    r=2.7+seeded(i*5)*3.8;
-   dot(ep[0],ep[1],r*2.1,i%3?c1:c2,.22); /* soft halo */
+   dot(ep[0],ep[1],r*2.5,i%3?c1:c2,.26); /* soft halo */
    dot(ep[0],ep[1],r,i%4?"#ffd54f":c1,.92);}
  }else if(kind==="fireflies"){
   for(i=0;i<n;i++){
@@ -2156,7 +2273,8 @@ function drawBoardAmbient(ctx,env,t,preview){
    var pu=.28+.62*Math.pow(Math.abs(Math.sin(t*1.9+i*1.63)),2);
    if(i%4===0){setA(x,y,pu);ctx.strokeStyle=i%8?c2:"#40c4ff";ctx.lineWidth=2.4;
     rr(ctx,x-17,y-10,34,20,6);ctx.stroke();}
-   else dot(x,y,3+seeded(i*5)*2.6,i%3?c1:c2,pu);}
+   else{dot(x,y,7+seeded(i*5)*4,i%3?c1:c2,pu*.28);
+    dot(x,y,3+seeded(i*5)*2.6,i%3?c1:c2,pu);}}
  }else if(kind==="sakura"){
   for(i=0;i<n;i++){var skp=fallPos(i,30,42);
    leaf(skp[0],skp[1],5.2,i%3?"#f8bbd0":"#ffffff",t*(.7+seeded(i)) +i*1.9,.62);
@@ -2165,7 +2283,7 @@ function drawBoardAmbient(ctx,env,t,preview){
   /* flowing aurora ribbons across the top of the desk + stars */
   var auCols=["#69f0ae","#40c4ff","#ea80fc"];
   for(var ab=0;ab<3;ab++){
-   ctx.globalAlpha=(.20-ab*.045)*dim;ctx.fillStyle=auCols[ab];ctx.beginPath();
+   ctx.globalAlpha=(.27-ab*.055)*dim;ctx.fillStyle=auCols[ab];ctx.beginPath();
    for(var ax=0;ax<=24;ax++){x=DESK.x+ax*DESK.w/24;
     y=DESK.y+34+ab*30+Math.sin(ax*.85+t*1.1+ab*2.1)*17;
     ctx[ax?"lineTo":"moveTo"](x,y);}
@@ -2222,7 +2340,7 @@ function drawBoardAmbient(ctx,env,t,preview){
   if(kind==="nebula"){var nebCols=["#ea80fc","#69f0ae","#40c4ff","#ffd54f"];
    for(i=0;i<7;i++){x=DESK.x+90+seeded(i*11)*(DESK.w-180)+Math.sin(t*.4+i*2)*26;
     y=DESK.y+70+seeded(i*7)*(DESK.h-140)+Math.cos(t*.33+i*1.7)*20;
-    dot(x,y,44+seeded(i*3)*40,nebCols[i%4],.10);}}
+    dot(x,y,52+seeded(i*3)*46,nebCols[i%4],.14);}}
   for(i=0;i<n;i++){
    x=DESK.x+26+wrap(seeded(i*3)*(DESK.w-52)+t*(6+seeded(i)*9)*spd,DESK.w-52);
    y=DESK.y+30+seeded(i*7)*(DESK.h-60)+Math.sin(t*1.1*spd+i*1.9)*9;
@@ -2253,7 +2371,7 @@ function drawBoardAmbient(ctx,env,t,preview){
    spark(x,y,2+seeded(i*5)*2.6,i%3?"#ffffff":c2,.2+.55*Math.abs(Math.sin(t*2.7+i*2)));}
  }else if(kind==="rainbowsky"){
   var rbCols=["#ef5350","#ff9800","#ffee58","#66bb6a","#42a5f5","#ab47bc"];
-  for(var rb=0;rb<6;rb++){ctx.globalAlpha=.30*dim;ctx.strokeStyle=rbCols[rb];
+  for(var rb=0;rb<6;rb++){ctx.globalAlpha=.38*dim;ctx.strokeStyle=rbCols[rb];
    ctx.lineWidth=9;ctx.lineCap="round";ctx.beginPath();
    for(var rbx=0;rbx<=24;rbx++){x=DESK.x+30+rbx*(DESK.w-60)/24;
     y=DESK.y+56+rb*13+Math.sin(rbx*.8+t*1.2)*13;
@@ -2264,7 +2382,7 @@ function drawBoardAmbient(ctx,env,t,preview){
    setA(x,y,.55);ctx.fillStyle="#ffffff";ctx.beginPath();
    ctx.ellipse(x,y,34,12,0,0,6.283);ctx.ellipse(x+24,y+4,24,9,0,0,6.283);ctx.fill();}
  }else if(kind==="haunted"){
-  for(var hw=0;hw<4;hw++){ctx.globalAlpha=.20*dim;ctx.strokeStyle=c1;
+  for(var hw=0;hw<4;hw++){ctx.globalAlpha=.26*dim;ctx.strokeStyle=c1;
    ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();
    for(var hwx=0;hwx<=20;hwx++){x=DESK.x+30+hwx*(DESK.w-60)/20;
     y=DESK.y+80+hw*104+Math.sin(hwx*1.1+t*1.7+hw*2.4)*20;
@@ -2303,6 +2421,14 @@ function drawBoardAmbient(ctx,env,t,preview){
    y=DESK.y+32+seeded(i*7)*(DESK.h-64)+Math.sin(t*1.25+i*1.8)*9;
    if(kind==="stars"||kind==="station")spark(x,y,1.7+seeded(i*2)*2,i%3?c1:c2,.34);
    else dot(x,y,1.9+seeded(i*2)*2,i%3?c1:c2,.32);
+  }
+ }
+ if(preview||QUALITY.level===2){
+  for(i=0;i<7;i++){
+   x=DESK.x+40+seeded(i*37+13)*(DESK.w-80)+Math.sin(t*.8+i*2.6)*18;
+   y=DESK.y+36+seeded(i*41+17)*(DESK.h-72)+Math.cos(t*.7+i*2.1)*14;
+   spark(x,y,2.2+seeded(i*5)*2.4,i%2?c1:"#ffffff",
+    .16+.5*Math.pow(Math.abs(Math.sin(t*2.4+i*2.3)),2));
   }
  }
  ctx.restore();ctx.globalAlpha=1;
@@ -3124,12 +3250,13 @@ function drawAura(ctx,i,x,y,angle){
  var layers=[{w:1.85,c:au.c[0],a:.07},{w:1.3,c:au.c[0],a:.13},
              {w:.98,c:au.c[0],a:.24},{w:.64,c:au.c[1],a:.32},
              {w:.36,c:au.c[2],a:.34},{w:.17,c:"#ffffff",a:.30}];
- if(lv<=3)layers=[layers[1],layers[2],layers[3]];
- else if(lv<=6)layers=layers.slice(0,4);
- else if(lv<=8)layers=layers.slice(0,5);
+ /* every pen, every level: all six layers (glow -> white-hot core).
+    Level scales width/alpha only — low level stays clean-beautiful,
+    high level goes spectacular. */
+ var lvAlpha=.80+lv*.02;
  for(var L=0;L<layers.length;L++){var lay=layers[L];
   var col=au.k==="rainbow"?rainbowCols[(L+Math.floor(t*3))%6]:lay.c;
-  ctx.fillStyle=hexA(col,lay.a*Math.min(1,inten+.35));
+  ctx.fillStyle=hexA(col,lay.a*lvAlpha*Math.min(1,inten+.35));
   var N=16,pts=[],q,u,prof,wob;
   for(q=0;q<=N;q++){u=q/N;
    prof=Math.pow(Math.sin(Math.PI*clamp(u*1.06,0,1)),rp.profPow);
@@ -3153,7 +3280,7 @@ function drawAura(ctx,i,x,y,angle){
  }
  /* bright core streamers racing down the ribbon */
  if(inten>.16){ctx.lineCap="round";
-  var stN=lv>=8?4:lv>=5?3:2;
+  var stN=lv>=8?4:3;
   for(var st=0;st<stN;st++){
    var off=(st-(stN-1)/2)*(9+7*pow01);
    ctx.strokeStyle=hexA(st===1?"#ffffff":au.k==="rainbow"?rainbowCols[st%6]:au.c[1],
@@ -3194,7 +3321,38 @@ function drawAura(ctx,i,x,y,angle){
     var by=(seeded(bq*7+bI*31+Math.floor(t*18))-.5)*(16+14*inten);
     ctx[bq?"lineTo":"moveTo"](bx,by);}
    ctx.stroke();}
- }else if(au.k==="sun"){
+ }else if(inten>.18&&QUALITY.level>0&&au.k!=="sun"){
+  /* signature extras for the remaining elements — flowing shards /
+     streaks / twinkles alongside the ribbon, never over the pen */
+  var exN=lv>=8?7:lv>=5?6:5;
+  for(var ex=0;ex<exN;ex++){
+   var eu=(ex+.5)/exN;
+   var exx=lerp(front*.55,back*.92,eu);
+   var side=(ex%2?1:-1),drift=REDUCED?0:Math.sin(t*6+ex*2.3+i)*5;
+   var exy=side*(maxW*(1.05-eu*.45)+9)+drift;
+   var exCol=au.k==="rainbow"?rainbowCols[ex%6]:au.c[ex%3];
+   var exSize=(3.4+pow01*2.2)*fx*(1-eu*.35);
+   ctx.save();ctx.translate(exx,exy);
+   ctx.globalAlpha=clamp(inten,0,1)*.26*pen.alpha;ctx.fillStyle=exCol;
+   ctx.beginPath();ctx.ellipse(0,0,exSize*2.1,exSize*1.35,side*.5,0,6.283);ctx.fill();
+   drawAuraShard(ctx,au.s,exSize,exCol,
+    (au.k==="wind"||au.k==="mist")?Math.PI:(REDUCED?0:t*3*(sig?sig.orbitDir:1))+ex*1.9,
+    clamp(inten+.25,0,1)*.9*pen.alpha);
+   ctx.restore();
+  }
+  if(au.k==="flame"){
+   ctx.lineCap="round";
+   for(var fl=0;fl<5;fl++){
+    var flx=lerp(30,back*.8,fl/4),flh=(20+26*inten)*(1-fl*.13)*flick;
+    ctx.strokeStyle=hexA(fl%2?au.c[1]:au.c[0],.5*inten);
+    ctx.lineWidth=3.4-fl*.4;ctx.beginPath();
+    ctx.moveTo(flx,maxW*.55);
+    ctx.quadraticCurveTo(flx-8,maxW*.55-flh*.55,
+     flx+(REDUCED?0:Math.sin(t*19+fl*2.6)*7),maxW*.55-flh);
+    ctx.stroke();}
+  }
+ }
+ if(au.k==="sun"){
   ctx.strokeStyle=hexA(au.c[1],.65*inten);ctx.lineWidth=2.6;ctx.lineCap="round";
   for(var sI=0;sI<10;sI++){var sa=sI/10*6.283+(REDUCED?0:t*.7);
    var r1x=Math.cos(sa)*64,r1y=Math.sin(sa)*30,rl=9+8*Math.sin(t*6+sI*2.1)*inten+9*inten;
@@ -3204,7 +3362,7 @@ function drawAura(ctx,i,x,y,angle){
  /* slash arcs ahead of the tip: crescent strokes (never circles),
     count/length from the pen's own signature + level + pull */
  if(inten>.26){ctx.lineCap="round";
-  var slN=Math.max(2,Math.round((sig?sig.slashN:3)*(lv>=8?1.35:lv>=5?1.1:.8)));
+  var slN=Math.max(3,Math.round((sig?sig.slashN:3)*(lv>=8?1.35:lv>=5?1.1:1)));
   for(var sl=0;sl<slN;sl++){
    var mid=(sl-(slN-1)/2),sly=mid*(13+8*pow01);
    var sll=(26+34*pow01-Math.abs(mid)*5)*fx;
@@ -3299,12 +3457,12 @@ function updateAura(dt){
   if(charging){
    /* PULLING = AURA: ignites the moment the drag starts and grows
       longer/brighter/wilder with pull, so power reads from aura alone */
-   desired=.24+FLICK.power/100*.58;pen.auraPow=FLICK.power;
+   desired=.30+FLICK.power/100*.55;pen.auraPow=FLICK.power;
   }else if(guest&&!(NET.predict&&i===1)){
    /* rival's aura comes from the host; our own predicted shot uses
       the local wind-up/move aura below, in sync with the strike */
    desired=pen.auraNet;
-   if(G.phase==="aim"&&G.turn===i){desired=Math.max(desired,.12);
+   if(G.phase==="aim"&&G.turn===i){desired=Math.max(desired,.16);
     if(i===1)pen.auraPow=G.power[1];}
   }else if(G.phase==="windup"&&G.windupBy===i){
    var prog=1-clamp(G.windup/(G.windupDur||.18),0,1);
@@ -3313,7 +3471,7 @@ function updateAura(dt){
    desired=clamp(spd/650,0,.85)*(.6+pen.auraPow/220);
    if(G.hitDone)desired*=.45;
   }else if(G.phase==="aim"&&G.turn===i){
-   desired=.12;pen.auraPow=G.power[i];
+   desired=.16;pen.auraPow=G.power[i];
   }
   desired=clamp(desired,0,.9);
   pen.aura+=(desired-pen.aura)*Math.min(1,dt*(desired>pen.aura?11:5.5));
@@ -3325,7 +3483,7 @@ function updateAura(dt){
    var dir=charging?FLICK.aim:(G.phase==="windup"&&G.windupBy===i)?G.windupAim:(spd>60?Math.atan2(pen.vy,pen.vx):pen.a);
    var wob=Math.sin(G.time*17+i*4)*7*pen.aura;
    pen.auraTrail.push({x:pen.x-Math.sin(dir)*wob,y:pen.y+Math.cos(dir)*wob,
-    life:.34,max:.34,w:(11+15*clamp(pen.auraPow/100,0,1))*pen.aura*fxScale(levelOf(i))});
+    life:.34,max:.34,w:(12+16*clamp(pen.auraPow/100,0,1))*pen.aura*fxScale(levelOf(i))});
    var cap=QUALITY.level===2?24:QUALITY.level===1?16:11;
    while(pen.auraTrail.length>cap)pen.auraTrail.shift();
   }
@@ -3333,7 +3491,7 @@ function updateAura(dt){
    if(pen.auraTrail[ti].life<=0)pen.auraTrail.splice(ti,1)}
   /* streaming element particles (capped; quality scaler trims first) */
   if(pen.aura>.20&&!pen.falling){
-   var rate=(QUALITY.level===2?52:QUALITY.level===1?34:20)*pen.aura*fxScale(levelOf(i))*
+   var rate=(QUALITY.level===2?56:QUALITY.level===1?38:22)*pen.aura*fxScale(levelOf(i))*
      (charging?(.45+FLICK.power/100*1.15):G.phase==="aim"?.22:1);
    if(REDUCED)rate*=.35;
    pen.auraAcc+=rate*dt;
@@ -3368,7 +3526,7 @@ function updateAura(dt){
     else if(au.s==="sand"){grav=230}
     else if(au.k==="water"||au.k==="frost"||au.k==="crystal")grav=170;
     else if(au.k==="petal"||au.k==="leaf"||au.s==="heart"||au.s==="note"){vx+=(Math.random()-.5)*70;grav=45}
-    spawnParticle(px,py,vx,vy,(.3+Math.random()*.32)*lifeMul,(2.6+Math.random()*3)*(.7+pow01*.5)*sizeMul,
+    spawnParticle(px,py,vx,vy,(.3+Math.random()*.32)*lifeMul,(2.9+Math.random()*3.3)*(.7+pow01*.5)*sizeMul,
      au.k==="rainbow"?(au.rainbow||au.c)[Math.floor(Math.random()*6)]:au.c[Math.floor(Math.random()*3)],
      au.s,grav);
     if(au.s==="streak"&&G.particles.length)
@@ -3558,10 +3716,15 @@ function stepPhysics(dt){
   if(!p.falling&&G.phase!=="roundEnd"&&G.phase!=="matchEnd"){
    if(p.x<DESK.x||p.x>DESK.x+DESK.w||p.y<DESK.y||p.y>DESK.y+DESK.h){
     if(!edgeSave(i)){
-     p.falling=true;G.phase="fall";G.fallTimer=0;G.roundWinner=1-i;
+     /* The FIRST pen off the desk decides the round. If the other pen
+        also slides off during the fall, it falls too but the announced
+        winner never flips — the banner said who won, and it stands. */
+     var firstFall=G.phase!=="fall";
+     p.falling=true;
+     if(firstFall){G.phase="fall";G.fallTimer=0;G.roundWinner=1-i}
      burst(clamp(p.x,DESK.x,DESK.x+DESK.w),clamp(p.y,DESK.y,DESK.y+DESK.h),18,["#d7ccc8","#ffffff","#bcaaa4"],150,5,"dot");
      sFall();netEvent("fall",{by:i});
-     announceRoundWin(G.roundWinner,false); /* say WIN the moment it falls */
+     if(firstFall)announceRoundWin(G.roundWinner,false); /* say who won the round the moment it falls — every mode */
     }
    }
   }
@@ -3601,26 +3764,77 @@ function showBanner(text,sub,ms){
  G.bannerText=text;G.bannerSub=sub||"";G.bannerUntil=performance.now()+(ms||1500);
  var b=$("banner");b.innerHTML=esc(text)+(sub?"<small>"+esc(sub)+"</small>":"");b.classList.add("show");
 }
-function hideBanner(){var b=$("banner");b.classList.remove("show");b.classList.remove("win")}
-/* Winner announcement wording per mode — said out loud on screen the
-   moment a pen falls, and again big on the match-end celebration. */
+function hideBanner(){var b=$("banner");b.classList.remove("show");b.classList.remove("win");
+ G.bannerUntil=0;G.bannerText="";G.bannerSub=""}
+/* Match-winner wording per mode — the big celebration screen. */
 function winTextFor(w){
  var e=charOf(w).e+" ";
  if(G.mode==="2p")return e+"🏆 PLAYER "+(w+1)+" WINS!";
- if(G.mode==="ai")return w===0?e+"🏆 YOU WIN!":e+"ROBOT WINS!";
+ if(G.mode==="ai")return w===0?e+"🏆 YOU WIN!":e+"🏆 ROBOT WINS!";
  if(isOnline())return w===localSide()?e+"🏆 YOU WIN!":e+"🏆 FRIEND WINS!";
  return e+"🏆 YOU WIN!";
 }
-var winAnnouncedKey="";
-function announceRoundWin(winner,scoreKnown){
- if(winner!==0&&winner!==1)return;
- var key=G.round+":"+winner;
- var sub=scoreKnown?("Score "+G.scores[0]+" — "+G.scores[1]):
-   (skinOf(winner).name+" · Lv "+levelOf(winner));
- if(winAnnouncedKey===key&&!scoreKnown)return; /* already announced at the fall */
- winAnnouncedKey=key;
- var b=$("banner");b.classList.add("win");
- showBanner(winTextFor(winner),sub,2100);
+/* Round-winner wording per mode — announced EVERY round, in EVERY
+   mode (VS Computer, local 2 Players, Online host AND guest), the
+   moment a pen falls off the desk. */
+function roundWinTextFor(w){
+ if(G.mode==="2p")return "PLAYER "+(w+1)+" WINS THE ROUND!";
+ if(G.mode==="ai")return w===0?"YOU WIN THE ROUND!":"ROBOT WINS THE ROUND!";
+ if(isOnline())return w===localSide()?"YOU WIN THE ROUND!":"FRIEND WINS THE ROUND!";
+ return "YOU WIN THE ROUND!";
+}
+/* Labelled score in scoreboard order (side 0 — side 1), so the host
+   and guest screens read identically and nobody has to guess whose
+   number is whose: "YOU 2 — 1 ROBOT", "FRIEND 0 — 1 YOU", ... */
+function scoreLineFor(scores){
+ return sideLabel(0)+" "+scores[0]+" — "+scores[1]+" "+sideLabel(1);
+}
+var winAnnouncedKey="",winAnnouncedAt=0;
+/* announceRoundWin(winner, scoreKnown, override)
+   - At the fall (scoreKnown=false) the updated score is already known
+     (current score + this round), so the banner shows it immediately.
+   - At round end (scoreKnown=true) the same banner is refreshed and
+     its reading time extended — never cut short.
+   - override {round, scores, ms} lets the online guest announce from
+     the host's authoritative snapshot (fall / roundEnd / a score jump
+     that skipped those phases) with the host's exact round + score.
+   A corrected winner (guest prediction vs host result) re-announces. */
+function announceRoundWin(winner,scoreKnown,override){
+ if(winner!==0&&winner!==1)return false;
+ override=override||{};
+ var round=override.round||G.round;
+ var scores;
+ if(override.scores)scores=[override.scores[0]|0,override.scores[1]|0];
+ else if(scoreKnown)scores=[G.scores[0],G.scores[1]];
+ else{scores=[G.scores[0],G.scores[1]];scores[winner]++} /* score after this round */
+ var key=round+":"+winner+":"+scores[0]+"-"+scores[1];
+ var isNew=winAnnouncedKey!==key;
+ if(!isNew&&!scoreKnown&&!override.force)return false; /* already announced at the fall */
+ if(isNew){winAnnouncedKey=key;winAnnouncedAt=performance.now()}
+ var skin=skinOf(winner),ch=charOf(winner),au=auraOf(winner);
+ var title=roundWinTextFor(winner);
+ var scoreLine="ROUND "+round+" · "+scoreLineFor(scores);
+ G.bannerText=title;G.bannerSub=scoreLine;
+ G.bannerUntil=performance.now()+(override.ms||(scoreKnown?3000:3600));
+ var b=$("banner");
+ b.style.setProperty("--pen",skin.c1);
+ b.innerHTML=
+  '<div class="winChar"><span class="winFace">'+charSVG(ch,50)+'</span>'+
+  '<span class="winTrophy" aria-hidden="true">🏆</span></div>'+
+  '<div class="winTitle">'+esc(title)+'</div>'+
+  '<div class="winPen"><span class="winPenDot" style="background:linear-gradient(90deg,'+
+   esc(skin.c2)+','+esc(skin.c1)+','+esc(skin.ac)+')"></span>'+
+   esc(ch.n)+' · '+esc(skin.name)+' · Lv '+levelOf(winner)+'</div>'+
+  '<div class="winScore">'+esc(scoreLine)+'</div>';
+ b.classList.add("win");
+ if(isNew){ /* restart the pop + a brief celebration in the winner's pen colours */
+  b.classList.remove("show");void b.offsetWidth;
+  var wp=G.pens[winner];
+  if(wp)burst(clamp(wp.x,DESK.x+40,DESK.x+DESK.w-40),clamp(wp.y,DESK.y+40,DESK.y+DESK.h-40),
+   26,[au.c[0],au.c[1],"#ffd54f","#ffffff"],260,5,"star",30);
+ }
+ b.classList.add("show");
+ return true;
 }
 /* Vs Computer: the robot chooses its OWN pen, at random from the
    whole 122-pen collection (Bangladesh / world / fantasy alike), at
@@ -3661,12 +3875,11 @@ function drawSigRibbons(g,au,lv,t,front,back,wdtBase,fx,alphaMul){
  var layers=[{w:1.7,c:au.c[0],a:.10},{w:1.25,c:au.c[0],a:.17},
              {w:.92,c:au.c[0],a:.26},{w:.6,c:au.c[1],a:.34},
              {w:.34,c:au.c[2],a:.36},{w:.17,c:"#ffffff",a:.32}];
- if(lv<=3)layers=[layers[1],layers[2],layers[3]];
- else if(lv<=6)layers=layers.slice(0,4);
- else if(lv<=8)layers=layers.slice(0,5);
+ /* all six layers for every pen — level scales alpha/width only */
+ var lvAlpha=.82+lv*.018;
  for(var L=0;L<layers.length;L++){var lay=layers[L];
   var col=au.k==="rainbow"?rainbow[(L+Math.floor(t*3))%6]:lay.c;
-  g.fillStyle=hexA(col,Math.min(.92,lay.a*pulse*(alphaMul||1)));g.beginPath();
+  g.fillStyle=hexA(col,Math.min(.92,lay.a*lvAlpha*pulse*(alphaMul||1)));g.beginPath();
   var N=16,pts=[],q,u,prof,wob;
   for(q=0;q<=N;q++){u=q/N;
    prof=Math.pow(Math.sin(Math.PI*clamp(u*1.05,0,1)),rp.profPow);
@@ -3688,7 +3901,7 @@ function drawSigRibbons(g,au,lv,t,front,back,wdtBase,fx,alphaMul){
  }
  /* bright streamers racing backward */
  g.lineCap="round";
- var stN=lv>=8?4:lv>=5?3:2;
+ var stN=lv>=8?4:3;
  for(var st=0;st<stN;st++){
   var off=(st-(stN-1)/2)*wdtBase*.34;
   g.strokeStyle=hexA(st===1?"#ffffff":au.k==="rainbow"?rainbow[st%6]:au.c[1],Math.min(.95,.5*pulse*(alphaMul||1)));
@@ -3700,16 +3913,35 @@ function drawSigRibbons(g,au,lv,t,front,back,wdtBase,fx,alphaMul){
      +Math.sin(t*18-su*(waveFreq+3)+st*2.4)*waveAmp*1.15*su;
    g[sq?"lineTo":"moveTo"](sxp,syp);}
   g.stroke();}
- /* slash arcs ahead of the tip */
- if(lv>=5){
-  var slN=Math.max(2,Math.round((sig?sig.slashN:3)*(lv>=8?1.35:1.1)));
+ /* slash arcs ahead of the tip — every pen, every level */
+ {
+  var slN=Math.max(3,Math.round((sig?sig.slashN:3)*(lv>=8?1.35:1.1)));
   for(var sl=0;sl<slN;sl++){
    var mid=sl-(slN-1)/2,sly=mid*wdtBase*.52;
    g.strokeStyle=hexA(sl%2?au.c[1]:au.c[0],.8*pulse);
    g.lineWidth=Math.max(1.6,wdtBase*.16-Math.abs(mid)*.5);
    g.beginPath();
    g.arc(front+wdtBase*.9,sly,wdtBase*1.15+Math.abs(mid)*wdtBase*.4,-.62,.62);
+   g.stroke();
+   g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=Math.max(1,wdtBase*.05);
+   g.beginPath();
+   g.arc(front+wdtBase*.9,sly,wdtBase*1.15+Math.abs(mid)*wdtBase*.4,-.4,.4);
    g.stroke();}}
+ /* signature shards drifting alongside the ribbon */
+ var exN2=lv>=8?7:6;
+ for(var ex2=0;ex2<exN2;ex2++){
+  var eu2=(ex2+.5)/exN2,eside=ex2%2?1:-1;
+  var exx2=lerp(front*.5,back*rp.backMul*.9,eu2);
+  var exy2=eside*(wdtBase*(1.15-eu2*.5)+wdtBase*.22)
+   +(REDUCED?0:Math.sin(t*6+ex2*2.3)*wdtBase*.1);
+  var exs2=wdtBase*.11*(1-eu2*.3);
+  g.save();g.translate(exx2,exy2);
+  g.globalAlpha=.30*pulse;g.fillStyle=au.k==="rainbow"?rainbow[ex2%6]:au.c[ex2%3];
+  g.beginPath();g.ellipse(0,0,exs2*2.1,exs2*1.35,eside*.5,0,6.283);g.fill();
+  drawAuraShard(g,au.s,exs2,au.k==="rainbow"?rainbow[ex2%6]:au.c[ex2%3],
+   (REDUCED?0:t*3*(sig?sig.orbitDir:1))+ex2*1.9,.92*pulse);
+  g.restore();
+ }
 }
 function showRobotReveal(){
  if(G.mode!=="ai"){hideRobotReveal();return}
@@ -3729,7 +3961,7 @@ function showRobotReveal(){
  /* the robot pen's power effect, scaled by its level, behind the pen */
  var au=auraOf(1),fx=fxScale(lv),rainbow=au.rainbow||au.c;
  g.save();g.translate(110,38);g.rotate(-.07);
- drawSigRibbons(g,au,lv,2.2,82,-104,19*fx,fx,1.55);
+ drawSigRibbons(g,au,lv,2.2,82,-104,22*fx,fx,1.9);
  g.restore();
  var nSh=Math.round((4+lv)*fx)+((au.sig?au.sig.shardN:4)-4);
  for(var k=0;k<nSh;k++){
@@ -3747,7 +3979,7 @@ function skipRobotReveal(){
 }
 function startMatch(mode){
  G.mode=mode;G.scores=[0,0];G.round=1;G.starter=0;G.turn=0;G.matchWinner=-1;G.roundWinner=-1;
- winAnnouncedKey="";NET.predict=null;NET.pendingGuestShot=null;
+ winAnnouncedKey="";winAnnouncedAt=0;NET.predict=null;NET.pendingGuestShot=null;NET.matchShownSig="";
  G.powerCd=[0,0];G.power=[55,55];G.paused=false;G.screen="game";
  G.ai.planned=false;G.ai.timer=0;hideRobotReveal();
  if(mode==="ai"){G.names=["Player 1","Computer"];G.char=autoChars(true);randomBotPen();} /* robot picks its own pen */
@@ -3758,7 +3990,10 @@ function startMatch(mode){
  resetPens();G.phase="aim";G.cooldown=.35;G.readyFight=1.15;
  aimAtOpponent(0);hideBanner();
  $("menu").classList.remove("open");$("onlineOv").classList.remove("open");$("winnerOv").classList.remove("open");$("pauseOv").classList.remove("open");
- closeChatPanel();
+ closeChatPanel();hideChatBubbles();
+ bakeBg(); /* pre-warm board + both pen previews before the first
+    attack, so the strike moment never pays a first-draw cost */
+ try{penPreview(skinOf(0),true);penPreview(skinOf(1),true)}catch(e){}
  render(); /* paint the fresh desk now — no stale frame flash */
  var cv=$("game");cv.classList.remove("matchIn");void cv.offsetWidth;cv.classList.add("matchIn");
  updateHUD(true);syncControls();
@@ -3777,7 +4012,7 @@ function nextRound(){
 }
 function endRound(winner){
  if(G.phase==="roundEnd"||G.phase==="matchEnd")return;
- G.phase="roundEnd";G.phaseTimer=2.3;G.roundWinner=winner;
+ G.phase="roundEnd";G.phaseTimer=2.9;G.roundWinner=winner; /* banner stays readable before the next round */
  G.scores[winner]++;
  /* wins by a human on this device (score tracking only) */
  var humanWin=(G.mode==="2p")||(G.mode==="ai"&&winner===0)||(isOnline()&&winner===localSide());
@@ -3785,7 +4020,7 @@ function endRound(winner){
  else if(G.mode!=="2p")save.streak=0;
  persist();refreshMenuStats();
  if(humanWin){sScore();confettiFx()}else sLose();
- announceRoundWin(winner,true); /* refresh banner with the new score */
+ announceRoundWin(winner,true); /* same round banner, confirmed score, full reading time */
  if(G.mode==="ai")robotRoundReact(winner);
  updateHUD(true);
  if(G.mode==="online-host")netBroadcast(true);
@@ -3843,6 +4078,7 @@ function requestShoot(player){
 }
 function beginWindup(player,aimAngle,powerVal,grabVal,dur){
  hideRobotReveal(); /* first shot dismisses the robot-pen card */
+ closeChatPanel(); /* picker never covers the board during a shot */
  clearCharge(player);
  G.phase="windup";G.windupDur=dur||.18;G.windup=G.windupDur;G.windupBy=player;
  G.windupAim=aimAngle;G.windupPower=powerVal;G.windupGrab=clamp(grabVal||0,-1,1);
@@ -4086,13 +4322,12 @@ function render(){
    var wild=REDUCED?.2:.45+pow01*.85;              /* wave violence with power */
    var rainbowCols=auT.rainbow||["#ef5350","#ff9800","#ffee58","#66bb6a","#42a5f5","#ab47bc"];
    var rlayers=[{w:1.7,a:.08},{w:1.3,a:.14},{w:1,a:.24},{w:.64,a:.34},{w:.34,a:.40},{w:.17,a:.36}];
-   if(lvT<=3)rlayers=[rlayers[1],rlayers[2],rlayers[3]];
-   else if(lvT<=6)rlayers=rlayers.slice(0,4);
-   else if(lvT<=8)rlayers=rlayers.slice(0,5);
+   /* all six layers at every level — pull power + level scale alpha */
+   var lvAlphaT=.82+lvT*.018;
    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
    for(var L=0;L<rlayers.length;L++){var lay=rlayers[L];
     var col=auT.k==="rainbow"?rainbowCols[(L+Math.floor(G.time*4))%6]:auT.c[Math.min(L,2)];
-    ctx.fillStyle=hexA(col,lay.a*(.5+pow01*.6));
+    ctx.fillStyle=hexA(col,lay.a*lvAlphaT*(.5+pow01*.6));
     var N=16,top=[],bot=[];
     for(var q=0;q<=N;q++){var u=q/N;
      var cxp=gx+bdx*rlen*u,cyp=gy+bdy*rlen*u;
@@ -4119,6 +4354,23 @@ function render(){
      var sxp=gx+bdx*rlen*su-bdy*sw,syp=gy+bdy*rlen*su+bdx*sw;
      ctx[sq?"lineTo":"moveTo"](sxp,syp);}
     ctx.stroke();
+   }
+   /* signature shards streaming back along both ribbon edges */
+   if(QUALITY.level>0){
+    var shN=lvT>=8?7:6;
+    for(var shI=0;shI<shN;shI++){
+     var shu=((G.time*(.55+pow01*.9)+shI/shN)%1);
+     var shSide=shI%2?1:-1;
+     var shOff=shSide*(rwid*(1.15-shu*.55)+8)
+      +Math.sin(G.time*13-shu*10+shI*2.2)*6*wild*shu;
+     var shx=gx+bdx*rlen*shu-bdy*shOff,shy=gy+bdy*rlen*shu+bdx*shOff;
+     ctx.save();ctx.translate(shx,shy);
+     drawAuraShard(ctx,auT.s,(3.6+pow01*2.6)*fxT*(1-shu*.4),
+      auT.k==="rainbow"?rainbowCols[shI%6]:auT.c[shI%3],
+      backA+1.57+(REDUCED?0:G.time*4*(sigT?sigT.orbitDir:1)),
+      (.35+pow01*.6)*(1-shu*.55));
+     ctx.restore();
+    }
    }
    /* grab-point shard: the pen's own element shape where the finger holds */
    ctx.save();ctx.translate(gx,gy);
@@ -4168,45 +4420,8 @@ function render(){
  for(i=0;i<2;i++)drawAuraTrail(ctx,i);
  /* board stays clean: only the two pens, auras/effects and aim UI —
     no White Cat / animal characters on or beside the desk */
- /* chat bubbles float above the sender's pen */
- for(i=0;i<2;i++){var cb=G.chat[i],nowMs=performance.now();
-  if(cb.text&&nowMs<cb.until){
-   var bx=clamp(G.pens[i].x,150,810),by=clamp(G.pens[i].y-68,92,514);
-   if(view.rot){bx=clamp(G.pens[i].x,205,755);by=clamp(G.pens[i].y-68,126,480)}
-   var fade=clamp((cb.until-nowMs)/450,0,1),pop=clamp(1-(cb.until-nowMs-(cb.dur||3200))/220,0,1);
-   var isEmoji=cb.text.length<=3&&!/[^\p{Extended_Pictographic}\uFE0F\u200D ]/u.test(cb.text);
-   ctx.save();ctx.translate(bx,by);if(view.rot)ctx.rotate(-view.rot);
-   var bs=.7+.3*(1-Math.pow(1-pop,3));ctx.scale(bs,bs);ctx.translate(-bx,-by);
-   ctx.globalAlpha=fade;
-   ctx.textAlign="center";ctx.textBaseline="middle";
-   var lines=[],tw,th;
-   if(isEmoji){ctx.font="34px ui-rounded,system-ui,sans-serif";lines=[cb.text];tw=58;th=54}
-   else{
-    ctx.font="800 16.5px ui-rounded,system-ui,sans-serif";
-    var words=cb.text.split(/\s+/),line="";
-    words.forEach(function(w){var t=line?line+" "+w:w;
-     if(ctx.measureText(t).width>196&&line){lines.push(line);line=w}else line=t});
-    if(line)lines.push(line);lines=lines.slice(0,3);
-    tw=Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width}))+28;
-    th=lines.length*21+16;
-   }
-   ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
-   ctx.fillStyle="rgba(255,255,255,.97)";rr(ctx,bx-tw/2,by-th/2,tw,th,15);ctx.fill();
-   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-   ctx.lineWidth=3;ctx.strokeStyle=auraOf(i).c[0];rr(ctx,bx-tw/2,by-th/2,tw,th,15);ctx.stroke();
-   ctx.fillStyle="rgba(255,255,255,.97)";
-   ctx.beginPath();ctx.moveTo(bx+(i===0?-tw/2+16:tw/2-16),by+th/2-2);ctx.lineTo(bx+(i===0?-tw/2+2:tw/2-2),by+th/2+13);ctx.lineTo(bx+(i===0?-tw/2+34:tw/2-34),by+th/2-2);ctx.fill();
-   ctx.fillStyle="#263238";
-   lines.forEach(function(l,li){ctx.fillText(l,bx,by+(li-(lines.length-1)/2)*21+1)});
-   /* sender's character badge on the bubble corner */
-   var badgeX=bx+(i===0?-tw/2:tw/2),badgeY=by-th/2;
-   ctx.beginPath();ctx.arc(badgeX,badgeY,11,0,6.283);
-   ctx.fillStyle="#ffffff";ctx.fill();
-   ctx.lineWidth=3;ctx.strokeStyle=auraOf(i).c[0];ctx.stroke();
-   ctx.font="13px ui-rounded,system-ui,sans-serif";
-   ctx.fillText(charOf(i).e,badgeX,badgeY+1);
-   ctx.restore();
-  }}
+ /* Emoji/message bubbles are DOM pills at the scoreboard avatar
+    (showChat) — never drawn on the board or over a pen. */
  /* pens */
  for(i=0;i<2;i++){p=G.pens[i];if(p.alpha<=0)continue;
   var danger=edgeDanger(p);
@@ -4397,6 +4612,19 @@ function drawHeroAura(g,x,y,angle,au,t,len){
      :Math.sin(t*8-u*(sig?sig.waveFreq:8)+L*1.9)*len*.03*(sig?sig.waveAmp:1)*rp.wobMul*u);
    g.lineTo(pts[q][0],wob+len*.088*lay.w*rp.widMul*prof);}
   g.closePath();g.fill();}
+ /* bright core streamers racing down the hero ribbon */
+ g.lineCap="round";
+ for(var hst=0;hst<3;hst++){
+  var hoff=(hst-1)*len*.045;
+  g.strokeStyle=hexA(hst===1?"#ffffff":au.c[1],.5*pulse);
+  g.lineWidth=Math.max(1.4,len*.008-hst*.3);
+  g.beginPath();
+  for(var hsq=0;hsq<=14;hsq++){var hsu=hsq/14;
+   var hsx=lerp(-len*.28,-len*.8*rp.backMul,hsu);
+   var hsy=hoff*Math.sin(Math.PI*clamp(hsu*1.05,0,1))
+    +(REDUCED?0:Math.sin(t*11-hsu*((sig?sig.waveFreq:8)+3)+hst*2.4)*len*.032*hsu);
+   g[hsq?"lineTo":"moveTo"](hsx,hsy);}
+  g.stroke();}
  g.restore();
  /* orbiting signature shards around the hero pen */
  var nSh=sig?sig.shardN+2:6;
@@ -4480,7 +4708,7 @@ function buildShowcase(){
  for(var r=0;r<2;r++)SHOWCASE_PENS.forEach(function(id,i){
   var s=skinById(id),au=AURA[s.id],col=au?au.c[0]:s.c1;
   var col2=au?au.c[1]:s.ac,lv=powerLevel(s),sig=s.sig;
-  html+='<span class="showPen" style="--aura:'+hexA(col,.55)+';--aura2:'+hexA(col2,.5)
+  html+='<span class="showPen" style="--aura:'+hexA(col,.74)+';--aura2:'+hexA(col2,.64)
    +';--tilt:'+(i%2?3:-3.5)+'deg;--pulseDur:'+(sig?(2.6/sig.pulse).toFixed(2):1.7)
    +'s"><span class="showLv'+(lv>=8?" lvHigh":"")
    +'">Lv '+lv+'</span><span class="showGlyph" style="color:'+col2+'">'
@@ -4511,8 +4739,9 @@ function buildPenRow(force){
  var row=$("penRow");
  if(!force&&row.dataset.built){syncPickSel();return}
  row.innerHTML="";row.dataset.built="1";
- /* All pens free, grouped: Bangladesh, World, Fantasy/elemental. */
- var groups=[["bd","🇧🇩 BANGLADESH"],["world","🌍 WORLD"],["fantasy","✨ FANTASY"]];
+ /* All pens free, grouped with the Fantasy pens at the TOP (the
+    most attractive first), then Bangladesh, then World. */
+ var groups=[["fantasy","✨ FANTASY"],["bd","🇧🇩 BANGLADESH"],["world","🌍 WORLD"]];
  var frag=document.createDocumentFragment();
  groups.forEach(function(gr){
   var lab=document.createElement("div");lab.className="gridLabel";lab.dataset.label="1";lab.textContent=gr[1];
@@ -4569,17 +4798,18 @@ function applyPenFilter(){
  flush();
 }
 /* Select-demo: tapping a pen plays its aura effect around it —
-   element ribbons + orbiting shards scaled by power level — for
-   ~1.9s over the grid. Pen body always drawn clear on top. */
+   element ribbons + orbiting shards scaled by power level — in the
+   dedicated demo slot at the TOP of the pen screen (never over the
+   grid bottom or the NEXT button). Pen body always clear on top.
+   The slot keeps its height and last frame when the animation ends,
+   so nothing below it ever jumps. */
 var penDemoAnim=0,penDemoUntil=0;
 function hidePenDemo(){
  penDemoUntil=0;
  if(penDemoAnim)cancelAnimationFrame(penDemoAnim);penDemoAnim=0;
- var el=$("penDemo");if(el)el.classList.remove("show");
 }
 function showPenDemo(skin){
  var el=$("penDemo"),cv=$("penDemoCanvas");if(!el||!cv)return;
- if(el.parentNode!==document.body)document.body.appendChild(el);
  var lv=powerLevel(skin),au=AURA[skin.id]||{k:"sparkle",c:[skin.c1,skin.ac,"#ffffff"],s:"star"};
  el.style.setProperty("--aura",au.c[0]);
  $("penDemoName").textContent=skin.name;
@@ -4595,15 +4825,19 @@ function showPenDemo(skin){
   var t=now/1000,fx=fxScale(lv);
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
   g.save();g.translate(282,98);g.rotate(-.07);
-  drawSigRibbons(g,au,lv,t,150,-215,42*fx,fx,1.65);
+  drawSigRibbons(g,au,lv,t,150,-215,49*fx,fx,2.0);
   g.restore();
   /* orbiting signature shards: count/direction/speed are the pen's own */
   var nSh=Math.round((4+lv)*fx)+((au.sig?au.sig.shardN:4)-4);
   for(var k=0;k<nSh;k++){
    var oa=t*(2.4+lv*.22)*(au.sig?au.sig.orbitDir*au.sig.orbitSpeed:1)+k*6.283/nSh;
    var sx=282+Math.cos(oa)*196,sy=98+Math.sin(oa)*62;
+   var shCol2=au.k==="rainbow"?rainbow[k%6]:au.c[k%3];
+   var shSz=(4.8+lv*.55)*fx;
    g.save();g.translate(sx,sy);
-   drawAuraShard(g,au.s,(4.5+lv*.55)*fx,au.k==="rainbow"?rainbow[k%6]:au.c[k%3],oa+1.57,.85);
+   g.globalAlpha=.30;g.fillStyle=shCol2;
+   g.beginPath();g.ellipse(0,0,shSz*2.2,shSz*1.45,oa,0,6.283);g.fill();
+   drawAuraShard(g,au.s,shSz,shCol2,oa+1.57,.9);
    g.restore();
   }
   drawPenShape(g,282,98,-.07,384,skin,{shadow:true});
@@ -4663,6 +4897,7 @@ window.addEventListener("keydown",function(e){
  if(["arrowleft","arrowright","arrowup","arrowdown"," "].indexOf(k)>=0)e.preventDefault();
  if(e.repeat){keys[k]=true;return}
  keys[k]=true;
+ if(e.key==="Escape"&&$("chatPanel").classList.contains("open")){closeChatPanel();return}
  if(e.key==="Escape"||k==="p"){if(G.screen==="game")togglePause();return}
  if(k==="m"){toggleSound();return}
  if(G.screen!=="game")return;
@@ -4733,6 +4968,7 @@ function cancelFlick(){
  syncControls();
 }
 canvas.addEventListener("pointerdown",function(e){
+ closeChatPanel(); /* tapping the board closes the picker at once */
  if(!canControl()||FLICK.active)return;
  var cp=controlPlayer(),pt=canvasPoint(e),grab=grabAt(cp,pt);
  if(grab===null)return; /* press must start on/near your pen */
@@ -4820,6 +5056,7 @@ function goStep(step,back){
  refreshHome();refreshFlowUI();
  syncPickSel();syncSegs();
  var menu=$("menu");if(menu)menu.scrollTop=0;
+ if(step==="pen")showPenDemo(skinOf(penTarget)); /* top slot shows the current pick */
 }
 function showMenu(){
  hideRobotReveal();
@@ -4832,7 +5069,7 @@ function showMenu(){
  resetPens();G.phase="aim";G.scores=[0,0];G.turn=0;
  $("menu").classList.add("open");$("pauseOv").classList.remove("open");
  $("winnerOv").classList.remove("open");$("onlineOv").classList.remove("open");
- closeChatPanel();$("exitOv").classList.remove("open");
+ closeChatPanel();hideChatBubbles();$("exitOv").classList.remove("open");
  refreshMenuStats();buildPenRow();buildEnvRow();syncSegs();updateHUD(true);syncControls();
  goStep("home",true);
 }
@@ -5321,10 +5558,20 @@ function applySnapshot(d,first){
   NET.hostReady=!!d.hostReady;NET.guestReady=!!d.guestReady;NET.guestPresent=!!d.guestPresent;
   if(d.aura)G.pens[0].auraNet=+d.aura[0]||0;
   if(d.ev&&d.ev.id>NET.lastEventId)NET.lastEventId=d.ev.id; /* echo of our own shot: fx already played locally */
+  /* Even while our predicted shot is unresolved, if the host already
+     reports the fall, say who won the round NOW with the host's exact
+     round + score — the announcement never waits for reconciliation.
+     (If our local prediction already said the same, this is a no-op;
+     if it said the opposite, the host's word corrects it.) */
+  if(d.started&&d.phase==="fall"&&d.roundWinner>=0&&d.scores){
+   var fallScores=[d.scores[0],d.scores[1]];fallScores[d.roundWinner]++;
+   announceRoundWin(d.roundWinner,false,{round:d.round||G.round,scores:fallScores});
+  }
   updateHUD(true);syncControls();renderOnline(false);
   return;
  }
  if(predResolved)NET.predict=null;
+ var prevScores=NET.lastScores.slice(),prevRound=G.round;
  var scoreChanged=d.scores&&(d.scores[0]!==NET.lastScores[0]||d.scores[1]!==NET.lastScores[1]);
  G.scores=d.scores||G.scores;NET.lastScores=G.scores.slice();
  G.round=d.round||G.round;
@@ -5362,10 +5609,39 @@ function applySnapshot(d,first){
   render(); /* paint the fresh desk now — no stale frame flash */
  }
  NET.lastBanner=d.banner||"";
- if(scoreChanged&&d.started){if(G.roundWinner===1){sScore();confettiFx()}else if(G.roundWinner===0)sLose()}
- /* say WIN on this screen too, as soon as the host reports the fall */
- if(d.started&&(G.phase==="fall"||G.phase==="roundEnd")&&G.roundWinner>=0)
-  announceRoundWin(G.roundWinner,G.phase==="roundEnd");
+ /* Round-winner announcement on the guest screen, every round:
+    - host reports the fall / round end -> announce immediately with
+      the host's round + score (prospective at the fall, confirmed
+      at round end), exactly matching the host screen;
+    - snapshots jumped past those phases (packet loss / reconnect)
+      but the score moved -> infer the winner from the score change
+      and announce that round anyway. It is never skipped.
+    - score reset to 0 — 0 is a fresh match/rematch, not a round win. */
+ var announcedNow=false;
+ if(d.started&&scoreChanged&&G.scores[0]===0&&G.scores[1]===0&&
+    (prevScores[0]>0||prevScores[1]>0)){
+  winAnnouncedKey="";winAnnouncedAt=0;NET.matchShownSig="";hideBanner();
+ }else if(d.started&&(G.phase==="fall"||G.phase==="roundEnd")&&G.roundWinner>=0){
+  if(G.phase==="fall"){
+   var fs=[G.scores[0],G.scores[1]];fs[G.roundWinner]++;
+   announcedNow=announceRoundWin(G.roundWinner,false,{round:G.round,scores:fs});
+  }else announcedNow=announceRoundWin(G.roundWinner,true,{round:G.round,scores:G.scores.slice()});
+  if(scoreChanged){if(G.roundWinner===1){sScore();confettiFx()}else if(G.roundWinner===0)sLose()}
+ }else if(d.started&&scoreChanged){
+  var d0=G.scores[0]-prevScores[0],d1=G.scores[1]-prevScores[1];
+  var inferred=d0>d1?0:(d1>d0?1:-1);
+  if(inferred>=0){
+   var inferredRound=(G.phase==="aim"&&G.round>prevRound)?G.round-1:G.round;
+   announcedNow=announceRoundWin(inferred,true,
+    {round:inferredRound,scores:G.scores.slice(),ms:3000,force:true});
+   if(inferred===1){sScore();confettiFx()}else sLose();
+  }
+ }
+ /* A fresh round has started and the previous round's banner has had
+    its reading time: clear it so it never covers the new round. (A
+    just-inferred announcement above keeps its full time instead.) */
+ if(d.started&&G.phase==="aim"&&G.round>prevRound&&!announcedNow&&
+    performance.now()-winAnnouncedAt>2000)hideBanner();
  /* synced fighting effects */
  if(d.ev&&d.ev.id>NET.lastEventId){
   NET.lastEventId=d.ev.id;var ev=d.ev;
@@ -5383,17 +5659,77 @@ function applySnapshot(d,first){
  }
  if(G.phase==="matchEnd"&&d.started){
   var sig=G.scores.join("-")+":"+G.round;
-  if(NET.matchShownSig!==sig){NET.matchShownSig=sig;endMatch()}
+  if(NET.matchShownSig!==sig){
+   NET.matchShownSig=sig;
+   /* The final round gets its announcement too: if it was only just
+      announced (snapshots jumped straight here), let it be read
+      before the bigger match celebration covers it. */
+   var bannerAge=performance.now()-winAnnouncedAt;
+   if(winAnnouncedAt&&bannerAge<2200){
+    setTimeout(function(){if(G.phase==="matchEnd"&&isOnline())endMatch()},
+     Math.max(400,2200-bannerAge));
+   }else endMatch();
+  }
  }
  if(G.phase!=="matchEnd")$("winnerOv").classList.remove("open");
  updateHUD(true);syncControls();renderOnline(false);
 }
+/* Emoji/message bubble: a small DOM pill anchored to the sender's
+   scoreboard avatar in the top HUD — never drawn on the board, never
+   over a pen / desk edge / aim chevrons / drag area, and
+   pointer-events:none so it never intercepts a touch. It fades out
+   by itself after a readable moment. */
+var bubbleTimers=[0,0];
+function hideChatBubble(side){
+ clearTimeout(bubbleTimers[side]);
+ var b=$("bubble"+side);if(b)b.classList.remove("show");
+ if(G.chat[side])G.chat[side].text="";
+}
+function hideChatBubbles(){hideChatBubble(0);hideChatBubble(1)}
+function positionChatBubble(side){
+ var b=$("bubble"+side),av=$("av"+side),hud=$("hud");
+ if(!b||!av||!hud)return;
+ var hr=hud.getBoundingClientRect(),ar=av.getBoundingClientRect();
+ var bw=b.offsetWidth,bh=b.offsetHeight;
+ b.classList.remove("below","beside");
+ if(window.innerHeight<520){
+  /* short landscape screen: beside the avatar, inside the HUD row,
+     so the pill never reaches down over the desk edge */
+  b.classList.add("beside");
+  b.style.top=Math.max(2,ar.top-hr.top+(ar.height-bh)/2)+"px";
+  if(side===0){b.style.left=(ar.right-hr.left+8)+"px";b.style.right="auto"}
+  else{b.style.right=(hr.right-ar.left+8)+"px";b.style.left="auto"}
+ }else{
+  /* below the avatar: on phones that is the HUD button row, on
+     taller screens the wall margin above the desk — either way the
+     board, pens and aim UI stay completely clear */
+  b.classList.add("below");
+  b.style.top=(ar.bottom-hr.top+7)+"px";
+  if(side===0){
+   b.style.left=clamp(ar.left-hr.left-4,6,Math.max(6,hr.width-bw-6))+"px";b.style.right="auto";
+  }else{
+   b.style.right=clamp(hr.right-ar.right-4,6,Math.max(6,hr.width-bw-6))+"px";b.style.left="auto";
+  }
+ }
+}
 function showChat(side,text){
  if(!text)return;
- var dur=text.length<=3?2800:3800;
+ var isEmoji=text.length<=3&&!/[^\p{Extended_Pictographic}\uFE0F\u200D ]/u.test(text);
+ var dur=isEmoji?2400:3400;
  G.chat[side]={text:text,dur:dur,until:performance.now()+dur};
  var av=$("av"+side);
  if(av){av.classList.remove("talk");void av.offsetWidth;av.classList.add("talk")}
+ var b=$("bubble"+side);
+ if(b){
+  b.style.setProperty("--bub",auraOf(side).c[0]);
+  b.classList.toggle("emojiOnly",isEmoji);
+  b.innerHTML='<span class="bubFace">'+charSVG(charOf(side),19)+'</span>'+
+   '<span class="bubText">'+esc(text)+'</span>';
+  b.classList.add("show");
+  positionChatBubble(side);
+  clearTimeout(bubbleTimers[side]);
+  bubbleTimers[side]=setTimeout(function(){hideChatBubble(side)},dur);
+ }
  tone(990,.09,"sine",.08);
 }
 function netTick(){
@@ -5596,7 +5932,8 @@ function renderOnline(force){
    Online: bubble here + sent to the friend over the relay.
    VS Computer: your bubble + the robot sometimes answers.
    2 Players: P1/P2 sender switch in the panel (defaults to whose
-   turn it is), bubble floats over that player's pen. */
+   turn it is). Bubbles sit at the sender's scoreboard avatar in the
+   top HUD — never on the board or over a pen, so play stays clear. */
 var chatSender=0,robotChatAt=-99999;
 function chatSide(){
  if(G.mode==="2p")return chatSender;
@@ -5612,6 +5949,12 @@ function syncChatPanel(){
   b.classList.toggle("sel",sd===chatSender)});
  $("chatWarn").style.display=isOnline()?"block":"none";
 }
+var chatPanelTimer=0;
+function armChatPanelTimer(){
+ clearTimeout(chatPanelTimer);
+ /* the picker never sits over the board: it closes by itself */
+ chatPanelTimer=setTimeout(closeChatPanel,6000);
+}
 function openChatPanel(kind){
  if(G.mode==="2p")chatSender=G.turn;
  $("chatTitle").textContent=kind==="emoji"?"😀 Emoji":"💬 Message";
@@ -5622,8 +5965,10 @@ function openChatPanel(kind){
  $("chatPanel").classList.add("open");
  $("emojiBtn").classList.toggle("open",kind==="emoji");
  $("chatBtn").classList.toggle("open",kind==="msg");
+ armChatPanelTimer();
 }
 function closeChatPanel(){
+ clearTimeout(chatPanelTimer);
  $("chatPanel").classList.remove("open");
  $("emojiBtn").classList.remove("open");$("chatBtn").classList.remove("open");
 }
@@ -5676,10 +6021,12 @@ function robotRoundReact(winner){
  });
  $("chatSend").onclick=function(){sendChat($("chatInput").value);$("chatInput").value=""};
  $("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter"){$("chatSend").click()}});
+ $("chatInput").addEventListener("input",armChatPanelTimer); /* typing keeps it open, idle closes it */
+ $("chatPanel").addEventListener("pointerdown",armChatPanelTimer);
 })();
 
 /* ---------------- Main loop: fixed-step physics, smooth render ---------------- */
-var lastT=performance.now(),acc=0;
+var lastT=performance.now(),acc=0,hudTickAt=0;
 function frame(now){
  requestAnimationFrame(frame);
  var frameMs=now-lastT;lastT=now;
@@ -5705,7 +6052,9 @@ function frame(now){
  guestInterpolate(dt);
  if(G.bannerUntil&&now>G.bannerUntil){hideBanner();G.bannerUntil=0}
  if(!G.paused)render(); /* paused: the frozen frame stays, no repaint */
- updateHUD(false);
+ /* HUD sync is event-driven (updateHUD(true) on score/turn/skin);
+    this catch-all only needs a few checks a second, not per frame */
+ if(now-hudTickAt>140){hudTickAt=now;updateHUD(false)}
  if(G.phase==="aim"&&!G.paused)syncControls();
 }
 /* ---------------- Init ---------------- */
@@ -5730,7 +6079,7 @@ window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,start
  drawPenShape:drawPenShape,PEN_TYPE:PEN_TYPE,skinById:skinById,shapeOf:shapeOf,goStep:goStep,refreshHome:refreshHome,drawHero:drawHero,penPreview:penPreview,
  QUALITY:QUALITY,BOARD_FX:BOARD_FX,drawBoardAmbient:drawBoardAmbient,envById:envById,
  powerLevel:powerLevel,levelOf:levelOf,showPenDemo:showPenDemo,hidePenDemo:hidePenDemo,
- winTextFor:winTextFor,announceRoundWin:announceRoundWin,sendChat:sendChat,sideLabel:sideLabel,charOf:charOf,charSVG:charSVG,CHARACTERS:CHARACTERS,autoChars:autoChars,openChatPanel:openChatPanel,openExitConfirm:openExitConfirm,netExitRoom:netExitRoom,endMatch:endMatch,endRound:endRound,
+ winTextFor:winTextFor,roundWinTextFor:roundWinTextFor,scoreLineFor:scoreLineFor,announceRoundWin:announceRoundWin,applySnapshot:applySnapshot,snapshot:snapshot,sendChat:sendChat,showChat:showChat,sideLabel:sideLabel,charOf:charOf,charSVG:charSVG,CHARACTERS:CHARACTERS,autoChars:autoChars,openChatPanel:openChatPanel,openExitConfirm:openExitConfirm,netExitRoom:netExitRoom,endMatch:endMatch,endRound:endRound,
  menuStep:function(){return menuStep}};
 </script>
 </body>
