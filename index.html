@@ -1701,8 +1701,8 @@ function drawFightFocus(ctx,env){
  rr(ctx,DESK.x,DESK.y,DESK.w,DESK.h,16);ctx.clip();
  var vg=ctx.createRadialGradient(mx,my,260,mx,my,680);
  vg.addColorStop(0,"rgba(8,14,24,0)");
- vg.addColorStop(.62,"rgba(8,14,24,"+(.05*v)+")");
- vg.addColorStop(1,"rgba(8,14,24,"+(.20*v)+")");
+ vg.addColorStop(.62,"rgba(8,14,24,"+(.04*v)+")");
+ vg.addColorStop(1,"rgba(8,14,24,"+(.15*v)+")");
  ctx.fillStyle=vg;ctx.fillRect(DESK.x,DESK.y,DESK.w,DESK.h);
  ctx.restore();
 }
@@ -1807,9 +1807,20 @@ function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch
 persist();
 
 /* ---------------- Sound (synth, no files) ---------------- */
-var AC=null;
-function audio(){if(!save.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
-function tone(f,dur,type,vol,slide){var ac=audio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,ac.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),ac.currentTime+dur);g.gain.setValueAtTime(vol||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
+/* Player feedback: effects/sound felt a bit too much — every sound
+   now passes one master gain at 70% (about 30% softer overall,
+   charge / whoosh / impact / slide / preview / clicks / jingles
+   alike) and the attack transients ramp in more gently, so
+   nothing lands harsh. Relative per-pen voices are untouched:
+   all 122 aura sounds stay distinct, just calmer. */
+var AC=null,SFX_MASTER=null,SFX_LEVEL=.70;
+function audio(){if(!save.sound)return null;try{
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+  SFX_MASTER=AC.createGain();SFX_MASTER.gain.value=SFX_LEVEL;
+  SFX_MASTER.connect(AC.destination)}
+ if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function sfxOut(ac){return SFX_MASTER||ac.destination}
+function tone(f,dur,type,vol,slide){var ac=audio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.014);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(sfxOut(ac));o.start(t);o.stop(t+dur+.02)}
 /* Fight SFX (player request): original synthesized sounds, no files.
    One pre-created noise buffer is reused for every burst/slide, and
    charge + slide are persistent nodes whose pitch/gain are nudged —
@@ -1824,16 +1835,16 @@ function toneAt(f,dur,type,vol,slide,delay){var ac=audio();if(!ac)return;
  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
  o.type=type||"sine";o.frequency.setValueAtTime(Math.max(24,f),t);
  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(24,slide),t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.012);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.024);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+ o.connect(g);g.connect(sfxOut(ac));o.start(t);o.stop(t+dur+.02)}
 function noiseBurst(dur,vol,freq,q,delay){var ac=audio();if(!ac)return;var src=ac.createBufferSource();
  src.buffer=getNoiseBuf(ac);src.loop=true;
  var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;f.Q.value=q||.9;
  var g=ac.createGain(),t=ac.currentTime+(delay||0);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+.014);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+.028);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+dur+.02)}
+ src.connect(f);f.connect(g);g.connect(sfxOut(ac));src.start(t);src.stop(t+dur+.02)}
 function sClick(){tone(660,.07,"triangle",.12)}
 /* ================================================================
    EVERY AURA HAS ITS OWN SOUND — all 122 pens sound different.
@@ -1917,9 +1928,9 @@ function sShoot(p,side){var ac=audio();if(!ac)return;p=clamp(p||55,0,100);
  f.frequency.exponentialRampToValueAtTime(Math.min(11000,sig.nf*(1.5+p*.008)),t+dur*.7);
  f.frequency.exponentialRampToValueAtTime(Math.max(120,sig.nf*.7),t+dur);
  var g=ac.createGain();g.gain.setValueAtTime(.001,t);
- g.gain.exponentialRampToValueAtTime((.07+p*.0013)*(.55+sig.nm*.6),t+.035);
+ g.gain.exponentialRampToValueAtTime((.07+p*.0013)*(.55+sig.nm*.6),t+.052);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(f);f.connect(g);g.connect(ac.destination);src.start();src.stop(t+dur+.02);
+ src.connect(f);f.connect(g);g.connect(sfxOut(ac));src.start();src.stop(t+dur+.02);
  var slashF=sig.base*Math.pow(sig.sweep,.55)*2.2;
  toneAt(slashF,.15,sig.w,.026+p*.0004,
         sig.up?slashF*1.7:Math.max(60,sig.base*1.3),0); /* elemental slash */
@@ -1971,7 +1982,7 @@ function chargeSet(power,side){var ac=audio();if(!ac){chargeStop();return}
   g1.connect(f);g2.connect(f);gs.connect(f);f.connect(g);
   ns.connect(nf);nf.connect(gn);gn.connect(g);
   lfo.connect(lg);lg.connect(o1.frequency);
-  g.connect(ac.destination);
+  g.connect(sfxOut(ac));
   o1.start();o2.start();sub.start();ns.start();lfo.start();
   chargeNodes={o1:o1,o2:o2,sub:sub,ns:ns,lfo:lfo,lg:lg,f:f,nf:nf,g:g,sig:sig};
   chargeSigId=sig.id;chargePow=-1}
@@ -1985,7 +1996,7 @@ function chargeSet(power,side){var ac=audio();if(!ac){chargeStop();return}
    Math.max(650,sig.base*6)+power*30,t,.045);
  chargeNodes.nf.frequency.setTargetAtTime(
    Math.min(11000,sig.nf*(.55+power*.011)),t,.045);
- chargeNodes.g.gain.setTargetAtTime(.010+power*.0007,t,.05)}
+ chargeNodes.g.gain.setTargetAtTime(.010+power*.0007,t,.07)}
 function chargeStop(){if(!chargeNodes)return;var n=chargeNodes;chargeNodes=null;chargePow=-1;chargeSigId="";
  try{var t=AC?AC.currentTime:0;n.g.gain.setTargetAtTime(0,t,.03);
   n.o1.stop(t+.16);n.o2.stop(t+.16);n.sub.stop(t+.16);
@@ -2000,7 +2011,7 @@ function slideSet(speed){if(!save.sound||!AC||speed<70){
  if(!slideNodes){var src=ac.createBufferSource();src.buffer=getNoiseBuf(ac);src.loop=true;
   var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=.7;
   var g=ac.createGain();g.gain.value=0;
-  src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+  src.connect(f);f.connect(g);g.connect(sfxOut(ac));src.start();
   slideNodes={src:src,f:f,g:g};slideGain=-1}
  var want=clamp((speed-70)/520,0,1)*.045;
  if(Math.abs(want-slideGain)<.004)return;slideGain=want;
@@ -2071,8 +2082,13 @@ function levelStars(lv){
 }
 /* effect spectacle scale: EVERY pen gets the full beautiful aura
    (all ribbon layers, streamers, slash arcs, shards); level only
-   widens/brightens it — Lv 1 clean-beautiful .. Lv 10 spectacular */
-function fxScale(lv){return .82+lv*.05}
+   widens/brightens it — Lv 1 clean-beautiful .. Lv 10 spectacular.
+   Player feedback ("effect ektu besi"): the whole effect system
+   is toned down a LITTLE — roughly a quarter calmer in particle
+   count/size, ribbon intensity, impact, shake and board ambient —
+   while the aura stays the main attraction and every pen keeps
+   its own unique aura. */
+function fxScale(lv){return .74+lv*.045}
 function massOf(i){var t=powerOf(i).t;if(t==="heavy")return 1.35;if(t==="anchor")return 1.6;if(t==="diamond")return 1.3;if(t==="feather")return .7;if(t==="grip")return 1.15;if(t==="shield"&&G.skin[i]==="crown")return 1.25;return 1}
 /* Strong desk friction: fast dramatic lunge, but the slide stops in
    ~250px at full power, so a centre pen survives one hard hit. */
@@ -2116,7 +2132,7 @@ function clearCharge(by){
 
 /* ---------------- Quality scaler (smooth on every device) ---------------- */
 var QUALITY={level:2,ema:16.7,timer:0}; /* 2 high,1 medium,0 low */
-function particleCap(){return QUALITY.level===2?240:QUALITY.level===1?140:70}
+function particleCap(){return QUALITY.level===2?175:QUALITY.level===1?105:55}
 function bgAnimOn(){return QUALITY.level>=1&&!REDUCED}
 function qualityTick(dtMs){
  QUALITY.ema=QUALITY.ema*.95+dtMs*.05;QUALITY.timer+=dtMs;
@@ -2133,8 +2149,8 @@ function spawnParticle(x,y,vx,vy,life,size,color,shape,grav){
 }
 var fxMul=1; /* powerFx scale — a plain number, no closure wrapping in the strike path */
 function burst(x,y,n,colors,speed,size,shape,spread,grav){
- n=Math.round(n*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.65:.4));if(REDUCED)n=Math.min(n,8);
- size*=fxMul;
+ n=Math.round(n*.74*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.65:.4));if(REDUCED)n=Math.min(n,8);
+ size*=fxMul*.82;
  for(var i=0;i<n;i++){var a=Math.random()*6.283,s=speed*(.35+Math.random()*.85);
   var d=(spread||0)*(.55+Math.random()*.8); /* start away from the pens, not on top of them */
   spawnParticle(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.cos(a)*s,Math.sin(a)*s,.35+Math.random()*.5,size*(.6+Math.random()*.9),colors[i%colors.length],shape||"star",grav===undefined?260:grav);}
@@ -2142,8 +2158,8 @@ function burst(x,y,n,colors,speed,size,shape,spread,grav){
 /* Radiating speed-line streaks — the non-circular shockwave. No ring /
    halo / circle outlines anywhere in the aura or impact effects. */
 function streakBurst(x,y,n,color,speed,size){
- n=Math.round(n*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.7:.45));if(REDUCED)n=Math.min(n,5);
- size*=fxMul;
+ n=Math.round(n*.74*fxMul*(QUALITY.level===2?1:QUALITY.level===1?.7:.45));if(REDUCED)n=Math.min(n,5);
+ size*=fxMul*.82;
  for(var i=0;i<n;i++){var a=(i/n)*6.283+Math.random()*.35,d=38+Math.random()*44;
   spawnParticle(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.cos(a)*speed*(.7+Math.random()*.6),
    Math.sin(a)*speed*(.7+Math.random()*.6),.22+Math.random()*.16,size,color,"streak",0);
@@ -2173,14 +2189,14 @@ function impactFx(x,y,strength,attacker){
  streakBurst(x,y,(7+s*6)*fx*(style===4?1.7:1),pal.c[0],(380+s*420)*spMul,(3.6+s*3.4)*fx);
  streakBurst(x,y,(5+s*4)*fx,"rgba(255,255,255,.9)",300+s*340,(3+s*2.6)*fx);
  /* radiating anime speed lines */
- var lines=Math.round((QUALITY.level===0?4:QUALITY.level===1?6:8)*(0.4+s)*fx*(style===4?1.5:1));
+ var lines=Math.round((QUALITY.level===0?3:QUALITY.level===1?5:6)*(0.4+s)*fx*(style===4?1.5:1));
  for(var li=0;li<lines;li++){var la=Math.random()*6.283,ld=52+Math.random()*58*(0.5+s);
-  spawnParticle(x+Math.cos(la)*ld,y+Math.sin(la)*ld,Math.cos(la)*(420+s*420),Math.sin(la)*(420+s*420),.20+Math.random()*.14,3.6+s*4,pal.c[1],"streak",0);
+  spawnParticle(x+Math.cos(la)*ld,y+Math.sin(la)*ld,Math.cos(la)*(340+s*340),Math.sin(la)*(340+s*340),.17+Math.random()*.11,2.8+s*3.1,pal.c[1],"streak",0);
   if(G.particles.length)G.particles[G.particles.length-1].rot=la;}
- if(!REDUCED){G.shake=Math.min(15,(2+s*11)*(.8+fx*.22));
-  if(strength>500)G.zoomV=Math.min(.085,.03+s*.05);} /* brief dramatic zoom */
+ if(!REDUCED){G.shake=Math.min(10.5,(1.4+s*7.7)*(.8+fx*.22));
+  if(strength>500)G.zoomV=Math.min(.06,.021+s*.035);} /* brief gentle zoom */
  var word=strength>620?"SMASH!!":HIT_WORDS[Math.floor(Math.random()*HIT_WORDS.length)];
- floater(x,y-48,word,strength>450?"#e64a19":"#5b3b00",22+s*20);
+ floater(x,y-48,word,strength>450?"#e64a19":"#5b3b00",18+s*15);
 }
 function powerFx(player,kind,x,y){
  var sk=skinOf(player),cols=[sk.c1,sk.ac,"#ffffff"];
@@ -2189,7 +2205,7 @@ function powerFx(player,kind,x,y){
  fxMul=fxScale(levelOf(player));
  if(kind==="fire"||kind==="dragon"){burst(x,y,22,["#ff7043","#ffd54f","#e64a19"],280,5,"flame",16);streakBurst(x,y,9,"rgba(255,112,67,.9)",420,4.4)}
  else if(kind==="ice"){burst(x,y,20,["#b3e5fc","#ffffff","#4fc3f7"],230,4.4,"crystal",16);streakBurst(x,y,9,"rgba(129,212,250,.9)",380,3.8)}
- else if(kind==="shock"){streakBurst(x,y,13,"rgba(255,213,79,.9)",560,5);streakBurst(x,y,9,"rgba(255,255,255,.85)",430,3.8);burst(x,y,18,cols,320,3.8,"star",16);if(!REDUCED)G.shake=Math.max(G.shake,8)}
+ else if(kind==="shock"){streakBurst(x,y,13,"rgba(255,213,79,.9)",560,5);streakBurst(x,y,9,"rgba(255,255,255,.85)",430,3.8);burst(x,y,18,cols,320,3.8,"star",16);if(!REDUCED)G.shake=Math.max(G.shake,5.6)}
  else if(kind==="shield"||kind==="bouncy"){streakBurst(x,y,10,"rgba(105,240,174,.9)",400,4.4);burst(x,y,17,["#69f0ae","#ffffff","#ffd54f"],240,3.8,"star",16)}
  else if(kind==="magnet"){streakBurst(x,y,9,"rgba(186,104,200,.9)",340,3.8);burst(x,y,14,["#ba68c8","#ea80fc","#ffffff"],220,3.8,"star",16)}
  else if(kind==="rainbow"){burst(x,y,22,["#ef5350","#ffee58","#66bb6a","#42a5f5","#ab47bc"],300,4.4,"star",16)}
@@ -2199,8 +2215,8 @@ function powerFx(player,kind,x,y){
 }
 function confettiFx(){
  var cols=["#ef5350","#ffd54f","#42a5f5","#66bb6a","#ab47bc","#ff8a50"];
- for(var i=0;i<(QUALITY.level===0?40:90);i++)
-  spawnParticle(120+Math.random()*720,-10-Math.random()*160,(Math.random()-.5)*90,120+Math.random()*180,1.8+Math.random()*1.4,5+Math.random()*6,cols[i%cols.length],"rect",60);
+ for(var i=0;i<(QUALITY.level===0?30:64);i++)
+  spawnParticle(120+Math.random()*720,-10-Math.random()*160,(Math.random()-.5)*90,105+Math.random()*145,1.8+Math.random()*1.4,4+Math.random()*4.5,cols[i%cols.length],"rect",60);
 }
 function updateFx(dt){
  var i,p;
@@ -2217,10 +2233,10 @@ function updateFx(dt){
 function drawFx(ctx,front){
  var i,p,a;
  if(!front){
- for(i=0;i<G.scratches.length;i++){p=G.scratches[i];ctx.globalAlpha=clamp(p.life/2.4,0,1)*.32;ctx.strokeStyle="#5d4037";ctx.lineWidth=2;
+ for(i=0;i<G.scratches.length;i++){p=G.scratches[i];ctx.globalAlpha=clamp(p.life/2.4,0,1)*.24;ctx.strokeStyle="#5d4037";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(p.x1,p.y1);ctx.lineTo(p.x2,p.y2);ctx.stroke();}
  ctx.globalAlpha=1;
- for(i=0;i<G.particles.length;i++){p=G.particles[i];a=clamp(p.life/p.max,0,1);ctx.globalAlpha=a*.85;ctx.fillStyle=p.color;
+ for(i=0;i<G.particles.length;i++){p=G.particles[i];a=clamp(p.life/p.max,0,1);ctx.globalAlpha=a*.68;ctx.fillStyle=p.color;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
   if(p.shape==="star"){ctx.beginPath();for(var k=0;k<8;k++){var r=k%2?p.size*.42:p.size,an=k*Math.PI/4;ctx[k?"lineTo":"moveTo"](Math.cos(an)*r,Math.sin(an)*r)}ctx.closePath();ctx.fill()}
   else if(p.shape==="rect")ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
@@ -2241,7 +2257,7 @@ function drawFx(ctx,front){
  return;
  }
  for(i=0;i<G.floaters.length;i++){p=G.floaters[i];a=clamp(p.life/p.max,0,1);
-  var sc=p.life>p.max-.16?lerp(.4,1.18,(p.max-p.life)/.16):1;
+  var sc=p.life>p.max-.16?lerp(.4,1.08,(p.max-p.life)/.16):1;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot-(typeof VIEW_ROT!=="undefined"?VIEW_ROT:0));ctx.scale(sc,sc);ctx.globalAlpha=a;
   ctx.font="900 "+p.size+"px ui-rounded,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.lineJoin="round";
@@ -2572,11 +2588,11 @@ var BOARD_FX={ /* id: [kind, colour1, colour2, speed, count] */
 function drawBoardAmbient(ctx,env,t,preview){
  var fx=BOARD_FX[env.id]||BOARD_FX.classic;
  var kind=fx[0],c1=fx[1],c2=fx[2],spd=fx[3];
- var n=Math.round(fx[4]*(preview?1.15:QUALITY.level===2?1.5:.85));
+ var n=Math.round(fx[4]*(preview?.88:QUALITY.level===2?1.12:.64));
  /* attack clarity: ambient fades right down while a pen charges,
     lunges, impacts or slides (FIGHT.v) — the board stays pretty
     between shots, the fight owns the screen during one */
- var dim=preview?1.3:clamp(1-.88*FIGHT.v,.10,1);
+ var dim=preview?1.0:clamp(.78-.68*FIGHT.v,.08,.78);
  var i,x,y,r,a;
  function wrap(v,m){return ((v%m)+m)%m}
  function nearFade(px,py){
@@ -2585,7 +2601,7 @@ function drawBoardAmbient(ctx,env,t,preview){
   /* clear zone around both pens, widening while the fight is on */
   return clamp((d-(78+105*FIGHT.v))/135,.04,1);
  }
- function setA(px,py,base){ctx.globalAlpha=clamp(base*dim*nearFade(px,py),0,.85)}
+ function setA(px,py,base){ctx.globalAlpha=clamp(base*dim*nearFade(px,py),0,.68)}
  function dot(px,py,pr,col,base){setA(px,py,base);ctx.fillStyle=col;
   ctx.beginPath();ctx.arc(px,py,pr,0,6.283);ctx.fill()}
  function spark(px,py,pr,col,base){setA(px,py,base);ctx.fillStyle=col;ctx.beginPath();
@@ -2678,13 +2694,13 @@ function drawBoardAmbient(ctx,env,t,preview){
  for(i=0;i<4;i++){
   x=DESK.x+90+seeded(i*17+3)*(DESK.w-180)+Math.sin(t*.32+i*2.1)*34;
   y=DESK.y+70+seeded(i*23+5)*(DESK.h-140)+Math.cos(t*.27+i*1.7)*26;
-  ctx.globalAlpha=.075*dim;ctx.fillStyle=i%2?c1:c2;ctx.beginPath();
+  ctx.globalAlpha=.055*dim;ctx.fillStyle=i%2?c1:c2;ctx.beginPath();
   ctx.ellipse(x,y,120+seeded(i*7)*70,64+seeded(i*11)*38,i*.7,0,6.283);ctx.fill();
  }
- for(i=0;i<16;i++){
+ for(i=0;i<12;i++){
   x=DESK.x+26+wrap(seeded(i*29+7)*(DESK.w-52)+t*(5+seeded(i*3)*8)*spd,DESK.w-52);
   y=DESK.y+28+seeded(i*31+11)*(DESK.h-56)+Math.sin(t*.9*spd+i*2.2)*12;
-  dot(x,y,7+seeded(i*5)*7,i%2?c1:c2,.10);
+  dot(x,y,7+seeded(i*5)*7,i%2?c1:c2,.08);
   if(i%3===0)spark(x,y,1.6+seeded(i*2)*1.6,i%2?c2:c1,
    .22+.4*Math.abs(Math.sin(t*2+i*1.9)));
  }
@@ -3684,7 +3700,7 @@ function drawPenShape(ctx,x,y,angle,len,skin,opts){
   ctx.moveTo(tx,-wid/2);ctx.lineTo(px2,0);ctx.lineTo(tx,wid/2);ctx.closePath();
   ctx.fill();ctx.stroke();
  }
- if(opts.flash>0){ctx.globalAlpha=clamp(opts.flash,0,1)*.7;ctx.fillStyle="#ffffff";
+ if(opts.flash>0){ctx.globalAlpha=clamp(opts.flash,0,1)*.52;ctx.fillStyle="#ffffff";
   rr(ctx,-hl,-wid/2,len,wid,wid/2);ctx.fill();ctx.globalAlpha=1}
  ctx.restore();
 }
@@ -3795,19 +3811,19 @@ function ribbonParams(sig){
 }
 function drawAura(ctx,i,x,y,angle){
  var pen=G.pens[i],lv=levelOf(i),fx=fxScale(lv);
- var inten=Math.min(.98,pen.aura*.58*fx);
+ var inten=Math.min(.98,pen.aura*.50*fx);
  if(inten<.02||pen.alpha<=0)return;
  var au=auraOf(i),sig=au.sig,t=G.time,pow01=clamp(pen.auraPow/100,0,1);
- var pulse=REDUCED?1:.84+.16*Math.sin(t*(sig?sig.pulse:2.4)*3.4+i*2.1);
+ var pulse=REDUCED?1:.88+.12*Math.sin(t*(sig?sig.pulse:2.4)*3.4+i*2.1);
  inten*=pulse;
  var flick=au.k==="flame"||au.k==="sun"?(REDUCED?1:1+Math.sin(t*23+i*7)*.07+Math.sin(t*37)*.05):1;
  var rp=ribbonParams(sig);
- var waveFreq=sig?sig.waveFreq:8,waveAmp=(REDUCED?1.5:4.6*(sig?sig.waveAmp:1))*rp.wobMul;
+ var waveFreq=sig?sig.waveFreq:8,waveAmp=(REDUCED?1.5:3.7*(sig?sig.waveAmp:1))*rp.wobMul;
  /* colours re-lit for THIS board + contrast rim (attack clarity):
     the same beautiful aura, guaranteed to read on any desk */
  var pal=fightPalette(au),ac=pal.c;
  var rainbowCols=pal.rainbow||ac;
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(.88,.88);ctx.globalAlpha=pen.alpha;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(.84,.84);ctx.globalAlpha=pen.alpha;
  var front=70+24*inten*(.35+pow01);
  var back=-(80+76*inten*(.35+pow01))*(.85+lv*.03)*rp.backMul;
  var maxW=(13+13*inten)*(.72+pow01*.4)*flick*(.78+lv*.055)*rp.widMul;
@@ -3858,8 +3874,8 @@ function drawAura(ctx,i,x,y,angle){
    /* contrast under-stroke first, bright streamer on top */
    for(var pass=0;pass<2;pass++){
     ctx.strokeStyle=pass?hexA(st===1?"#ffffff":au.k==="rainbow"?rainbowCols[st%6]:ac[1],
-      (.34+.38*pow01)*inten):hexA(pal.rim,.24*inten*(.4+.6*FIGHT.v));
-    ctx.lineWidth=((2.6-st*.35)*fx)+(pass?0:2.4);
+      (.27+.30*pow01)*inten):hexA(pal.rim,.19*inten*(.4+.6*FIGHT.v));
+    ctx.lineWidth=((2.1-st*.28)*fx)+(pass?0:1.9);
     ctx.beginPath();
     for(var sq2=0;sq2<=14;sq2++){var su2=sq2/14;
      var sxp=lerp(front*.92,back*.96,su2);
@@ -3872,25 +3888,25 @@ function drawAura(ctx,i,x,y,angle){
   ctx.lineCap="round";
   for(var rI=0;rI<4;rI++){
    var yOff=[-26,-15,15,26][rI]*(0.7+inten*.3);
-   ctx.strokeStyle=hexA(ac[rI%2],.55*inten);ctx.lineWidth=2.6-rI%2*.8;
+   ctx.strokeStyle=hexA(ac[rI%2],.44*inten);ctx.lineWidth=2.1-rI%2*.6;
    ctx.beginPath();
    for(var sq=0;sq<=14;sq++){var su=sq/14,sx=lerp(88,-125,su);
     var sy=yOff+Math.sin((REDUCED?0:t*13)-su*10+rI*1.8)*(au.k==="sound"?6:4)*(0.4+su);
     ctx[sq?"lineTo":"moveTo"](sx,sy);}
    ctx.stroke();
-   ctx.fillStyle=hexA(ac[1],.8*inten);
+   ctx.fillStyle=hexA(ac[1],.64*inten);
    ctx.beginPath();ctx.moveTo(94,yOff);ctx.lineTo(82,yOff-4);ctx.lineTo(82,yOff+4);ctx.closePath();ctx.fill();
   }
   if(au.k==="shield"){
-   ctx.strokeStyle=hexA(ac[1],.85*inten);ctx.lineWidth=3.5;
+   ctx.strokeStyle=hexA(ac[1],.68*inten);ctx.lineWidth=2.8;
    ctx.beginPath();ctx.arc(62,0,30,-1.15,1.15);ctx.stroke();
    ctx.beginPath();ctx.arc(-62,0,30,Math.PI-1.15,Math.PI+1.15);ctx.stroke();
-   ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;
+   ctx.strokeStyle="rgba(255,255,255,.44)";ctx.lineWidth=1.6;
    ctx.beginPath();ctx.arc(62,0,30,-.8,.8);ctx.stroke();
   }
  }else if(au.k==="bolt"){
-  for(var bI=0;bI<2;bI++){ctx.strokeStyle=bI?"rgba(255,255,255,.75)":hexA(ac[0],.9*inten);
-   ctx.lineWidth=bI?1.2:2.4;ctx.lineJoin="round";ctx.beginPath();
+  for(var bI=0;bI<2;bI++){ctx.strokeStyle=bI?"rgba(255,255,255,.6)":hexA(ac[0],.72*inten);
+   ctx.lineWidth=bI?1:1.9;ctx.lineJoin="round";ctx.beginPath();
    for(var bq=0;bq<=9;bq++){var bx=lerp(-72,74,bq/9);
     var by=(seeded(bq*7+bI*31+Math.floor(t*18))-.5)*(16+14*inten);
     ctx[bq?"lineTo":"moveTo"](bx,by);}
@@ -3898,28 +3914,28 @@ function drawAura(ctx,i,x,y,angle){
  }else if(inten>.18&&QUALITY.level>0&&au.k!=="sun"){
   /* signature extras for the remaining elements — flowing shards /
      streaks / twinkles alongside the ribbon, never over the pen */
-  var exN=lv>=8?7:lv>=5?6:5;
+  var exN=lv>=8?6:lv>=5?5:4;
   for(var ex=0;ex<exN;ex++){
    var eu=(ex+.5)/exN;
    var exx=lerp(front*.55,back*.92,eu);
    var side=(ex%2?1:-1),drift=REDUCED?0:Math.sin(t*6+ex*2.3+i)*5;
    var exy=side*(maxW*(1.05-eu*.45)+9)+drift;
    var exCol=au.k==="rainbow"?rainbowCols[ex%6]:ac[ex%3];
-   var exSize=(3.4+pow01*2.2)*fx*(1-eu*.35);
+   var exSize=(2.8+pow01*1.8)*fx*(1-eu*.35);
    ctx.save();ctx.translate(exx,exy);
-   ctx.globalAlpha=clamp(inten,0,1)*.26*pen.alpha;ctx.fillStyle=exCol;
-   ctx.beginPath();ctx.ellipse(0,0,exSize*2.1,exSize*1.35,side*.5,0,6.283);ctx.fill();
+   ctx.globalAlpha=clamp(inten,0,1)*.20*pen.alpha;ctx.fillStyle=exCol;
+   ctx.beginPath();ctx.ellipse(0,0,exSize*1.8,exSize*1.15,side*.5,0,6.283);ctx.fill();
    drawAuraShard(ctx,au.s,exSize,exCol,
     (au.k==="wind"||au.k==="mist")?Math.PI:(REDUCED?0:t*3*(sig?sig.orbitDir:1))+ex*1.9,
-    clamp(inten+.25,0,1)*.9*pen.alpha);
+    clamp(inten+.25,0,1)*.74*pen.alpha);
    ctx.restore();
   }
   if(au.k==="flame"){
    ctx.lineCap="round";
-   for(var fl=0;fl<5;fl++){
-    var flx=lerp(30,back*.8,fl/4),flh=(20+26*inten)*(1-fl*.13)*flick;
-    ctx.strokeStyle=hexA(fl%2?ac[1]:ac[0],.5*inten);
-    ctx.lineWidth=3.4-fl*.4;ctx.beginPath();
+   for(var fl=0;fl<4;fl++){
+    var flx=lerp(30,back*.8,fl/3),flh=(16+20*inten)*(1-fl*.13)*flick;
+    ctx.strokeStyle=hexA(fl%2?ac[1]:ac[0],.4*inten);
+    ctx.lineWidth=2.7-fl*.3;ctx.beginPath();
     ctx.moveTo(flx,maxW*.55);
     ctx.quadraticCurveTo(flx-8,maxW*.55-flh*.55,
      flx+(REDUCED?0:Math.sin(t*19+fl*2.6)*7),maxW*.55-flh);
@@ -3927,55 +3943,55 @@ function drawAura(ctx,i,x,y,angle){
   }
  }
  if(au.k==="sun"){
-  ctx.strokeStyle=hexA(ac[1],.65*inten);ctx.lineWidth=2.6;ctx.lineCap="round";
-  for(var sI=0;sI<10;sI++){var sa=sI/10*6.283+(REDUCED?0:t*.7);
-   var r1x=Math.cos(sa)*64,r1y=Math.sin(sa)*30,rl=9+8*Math.sin(t*6+sI*2.1)*inten+9*inten;
+  ctx.strokeStyle=hexA(ac[1],.52*inten);ctx.lineWidth=2.1;ctx.lineCap="round";
+  for(var sI=0;sI<8;sI++){var sa=sI/8*6.283+(REDUCED?0:t*.7);
+   var r1x=Math.cos(sa)*64,r1y=Math.sin(sa)*30,rl=7+6*Math.sin(t*6+sI*2.1)*inten+7*inten;
    ctx.beginPath();ctx.moveTo(r1x,r1y);
    ctx.lineTo(r1x+Math.cos(sa)*rl,r1y+Math.sin(sa)*rl*.62);ctx.stroke();}
  }
  /* slash arcs ahead of the tip: crescent strokes (never circles),
     count/length from the pen's own signature + level + pull */
  if(inten>.26){ctx.lineCap="round";
-  var slN=Math.max(3,Math.round((sig?sig.slashN:3)*(lv>=8?1.35:lv>=5?1.1:1)));
+  var slN=Math.max(2,Math.round((sig?sig.slashN:3)*.78*(lv>=8?1.2:lv>=5?1.05:1)));
   for(var sl=0;sl<slN;sl++){
    var mid=(sl-(slN-1)/2),sly=mid*(13+8*pow01);
-   var sll=(26+34*pow01-Math.abs(mid)*5)*fx;
-   var arcR=34+Math.abs(mid)*13;
+   var sll=(20+26*pow01-Math.abs(mid)*4)*fx;
+   var arcR=30+Math.abs(mid)*11;
    /* contrast under-arc, elemental arc, white-hot core */
-   ctx.strokeStyle=hexA(pal.rim,.30*inten*(.4+.6*FIGHT.v));
-   ctx.lineWidth=(5.5-Math.abs(mid)*.7)*inten+4.5;
+   ctx.strokeStyle=hexA(pal.rim,.24*inten*(.4+.6*FIGHT.v));
+   ctx.lineWidth=(4.2-Math.abs(mid)*.55)*inten+3.4;
    ctx.beginPath();ctx.arc(66+sll*.4,sly,arcR,-.62,.62);ctx.stroke();
-   ctx.strokeStyle=hexA(sl%2?ac[1]:ac[0],(.62+.38*pow01)*inten);
-   ctx.lineWidth=(5.5-Math.abs(mid)*.7)*inten+1.4;
+   ctx.strokeStyle=hexA(sl%2?ac[1]:ac[0],(.5+.3*pow01)*inten);
+   ctx.lineWidth=(4.2-Math.abs(mid)*.55)*inten+1.1;
    ctx.beginPath();
    ctx.arc(66+sll*.4,sly,arcR,-.62,.62);
    ctx.stroke();
-   ctx.strokeStyle=hexA("#ffffff",.55*inten);ctx.lineWidth=1.8;
+   ctx.strokeStyle=hexA("#ffffff",.44*inten);ctx.lineWidth=1.4;
    ctx.beginPath();ctx.arc(66+sll*.4,sly,arcR,-.4,.4);ctx.stroke();
   }}
  ctx.restore();
  /* orbiting element shards with soft glow — count, direction,
     speed and path all from the pen's signature */
- var nSh=Math.max(2,Math.round((QUALITY.level===2?6:QUALITY.level===1?4:3)
+ var nSh=Math.max(2,Math.round((QUALITY.level===2?5:QUALITY.level===1?3:2)
    *Math.min(1,inten+.3)*fx)+((sig?sig.shardN:4)-4));
  var ca=Math.cos(angle),sa2=Math.sin(angle);
  var orbDir=(sig?sig.orbitDir:1)*(au.k==="magnet"?-1:1);
- var orbSpd=(2.4+pow01*2.4)*(sig?sig.orbitSpeed:1);
+ var orbSpd=(2+pow01*2)*(sig?sig.orbitSpeed:1);
  for(var k2=0;k2<nSh;k2++){
   var oa=(REDUCED?0:t*orbSpd*orbDir)+k2*6.283/nSh;
-  var breathe=1+.13*Math.sin(t*(sig?sig.pulse:2.4)*3+k2*1.7);
-  var lx=Math.cos(oa)*(78+Math.sin(t*5+k2*1.7)*8)*breathe;
-  var ly=Math.sin(oa)*(35+Math.cos(t*4.2+k2)*5)*breathe;
+  var breathe=1+.10*Math.sin(t*(sig?sig.pulse:2.4)*3+k2*1.7);
+  var lx=Math.cos(oa)*(68+Math.sin(t*5+k2*1.7)*7)*breathe;
+  var ly=Math.sin(oa)*(30+Math.cos(t*4.2+k2)*4)*breathe;
   var wx=x+lx*ca-ly*sa2,wy=y+lx*sa2+ly*ca;
   var shCol=au.k==="rainbow"?rainbowCols[k2%6]:ac[k2%3];
-  var shSize=(3.6+pow01*2.4)*fx*Math.min(1,inten+.4);
+  var shSize=(2.9+pow01*1.9)*fx*Math.min(1,inten+.4);
   ctx.save();ctx.translate(wx,wy);
-  ctx.globalAlpha=clamp(inten,0,1)*.34*pen.alpha*(.4+.6*FIGHT.v);ctx.fillStyle=pal.rim;
-  ctx.beginPath();ctx.ellipse(0,0,shSize*2.9,shSize*1.9,oa,0,6.283);ctx.fill();
-  ctx.globalAlpha=clamp(inten,0,1)*.34*pen.alpha;ctx.fillStyle=shCol;
+  ctx.globalAlpha=clamp(inten,0,1)*.26*pen.alpha*(.4+.6*FIGHT.v);ctx.fillStyle=pal.rim;
   ctx.beginPath();ctx.ellipse(0,0,shSize*2.3,shSize*1.5,oa,0,6.283);ctx.fill();
+  ctx.globalAlpha=clamp(inten,0,1)*.26*pen.alpha;ctx.fillStyle=shCol;
+  ctx.beginPath();ctx.ellipse(0,0,shSize*1.9,shSize*1.2,oa,0,6.283);ctx.fill();
   drawAuraShard(ctx,au.s,shSize,shCol,oa+angle+1.57,
-   clamp(inten+.25,0,1)*.95*pen.alpha);
+   clamp(inten+.25,0,1)*.78*pen.alpha);
   ctx.restore();
  }
 }
@@ -3991,10 +4007,10 @@ function drawAuraTrail(ctx,i){
  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
  /* contrast under-trail first (every style): the strike path
     separates from the desk before the elemental colour lands */
- ctx.strokeStyle=hexA(pal.rim,(pal.lum<.30?.11:.18)*(.4+.6*FIGHT.v));
+ ctx.strokeStyle=hexA(pal.rim,(pal.lum<.30?.09:.14)*(.4+.6*FIGHT.v));
  for(var qu=1;qu<pts.length;qu++){var au2=pts[qu-1],bu=pts[qu];
   var fu=clamp(bu.life/bu.max,0,1);if(fu<=0)continue;
-  ctx.lineWidth=Math.max(2,bu.w*1.35*fu);
+  ctx.lineWidth=Math.max(2,bu.w*1.15*fu);
   ctx.beginPath();ctx.moveTo(au2.x,au2.y);ctx.lineTo(bu.x,bu.y);ctx.stroke();}
  function segPath(offFn){
   for(var q=1;q<pts.length;q++){var a=pts[q-1],b=pts[q],f=clamp(b.life/b.max,0,1);
@@ -4008,25 +4024,25 @@ function drawAuraTrail(ctx,i){
   for(var q1=0;q1<pts.length;q1+=2){var p1=pts[q1],f1=clamp(p1.life/p1.max,0,1);
    if(f1<=0)continue;
    ctx.save();ctx.translate(p1.x,p1.y);
-   drawAuraShard(ctx,au.s,Math.max(2,p1.w*.34*f1),
-    au.k==="rainbow"?rainbowCols[q1%6]:ac[q1%3],q1*1.3,f1*.9);
+   drawAuraShard(ctx,au.s,Math.max(2,p1.w*.28*f1),
+    au.k==="rainbow"?rainbowCols[q1%6]:ac[q1%3],q1*1.3,f1*.72);
    ctx.restore();}
  }else if(style===2){
   [-1,1].forEach(function(side){
-   ctx.strokeStyle=hexA(side<0?ac[0]:ac[1],.52);
-   ctx.lineWidth=3.4;
+   ctx.strokeStyle=hexA(side<0?ac[0]:ac[1],.42);
+   ctx.lineWidth=2.7;
    segPath(function(q,p){return side*p.w*.52*clamp(p.life/p.max,0,1)});});
-  ctx.strokeStyle=hexA("#ffffff",.42);ctx.lineWidth=1.8;
+  ctx.strokeStyle=hexA("#ffffff",.34);ctx.lineWidth=1.4;
   segPath(function(){return 0});
  }else if(style===3){
-  ctx.strokeStyle=hexA(ac[0],.58);ctx.lineWidth=4.2;
+  ctx.strokeStyle=hexA(ac[0],.46);ctx.lineWidth=3.3;
   segPath(function(q,p){return (q%2?1:-1)*p.w*.5*clamp(p.life/p.max,0,1)});
-  ctx.strokeStyle=hexA(ac[2],.62);ctx.lineWidth=2;
+  ctx.strokeStyle=hexA(ac[2],.5);ctx.lineWidth=1.6;
   segPath(function(q,p){return (q%2?-1:1)*p.w*.34*clamp(p.life/p.max,0,1)});
  }else{
   var passes=style===4
-   ?[{w:1.5,c:ac[0],a:.18},{w:.8,c:ac[1],a:.28},{w:.3,c:"#ffffff",a:.44}]
-   :[{w:1,c:ac[0],a:.24},{w:.54,c:ac[1],a:.34},{w:.22,c:"#ffffff",a:.42}];
+   ?[{w:1.5,c:ac[0],a:.14},{w:.8,c:ac[1],a:.22},{w:.3,c:"#ffffff",a:.35}]
+   :[{w:1,c:ac[0],a:.19},{w:.54,c:ac[1],a:.27},{w:.22,c:"#ffffff",a:.34}];
   for(var pi=0;pi<passes.length;pi++){var ps=passes[pi];
    for(var q2=1;q2<pts.length;q2++){var a2=pts[q2-1],b2=pts[q2];
     var f2=clamp(b2.life/b2.max,0,1);if(f2<=0)continue;
@@ -4066,20 +4082,20 @@ function updateAura(dt){
   if(pen.aura<.01)pen.aura=0;
   /* wave trail points */
   pen.trailAcc+=dt;
-  if(pen.aura>.3&&(G.phase==="move"||G.phase==="windup"||charging)&&pen.trailAcc>.018){
+  if(pen.aura>.3&&(G.phase==="move"||G.phase==="windup"||charging)&&pen.trailAcc>.024){
    pen.trailAcc=0;
    var dir=charging?FLICK.aim:(G.phase==="windup"&&G.windupBy===i)?G.windupAim:(spd>60?Math.atan2(pen.vy,pen.vx):pen.a);
    var wob=Math.sin(G.time*17+i*4)*7*pen.aura;
    pen.auraTrail.push({x:pen.x-Math.sin(dir)*wob,y:pen.y+Math.cos(dir)*wob,
-    life:.34,max:.34,w:(12+16*clamp(pen.auraPow/100,0,1))*pen.aura*fxScale(levelOf(i))});
-   var cap=QUALITY.level===2?24:QUALITY.level===1?16:11;
+    life:.28,max:.28,w:(9.5+12.5*clamp(pen.auraPow/100,0,1))*pen.aura*fxScale(levelOf(i))});
+   var cap=QUALITY.level===2?18:QUALITY.level===1?12:9;
    while(pen.auraTrail.length>cap)pen.auraTrail.shift();
   }
   for(var ti=pen.auraTrail.length-1;ti>=0;ti--){pen.auraTrail[ti].life-=dt;
    if(pen.auraTrail[ti].life<=0)pen.auraTrail.splice(ti,1)}
   /* streaming element particles (capped; quality scaler trims first) */
   if(pen.aura>.20&&!pen.falling){
-   var rate=(QUALITY.level===2?56:QUALITY.level===1?38:22)*pen.aura*fxScale(levelOf(i))*
+   var rate=(QUALITY.level===2?41:QUALITY.level===1?28:16)*pen.aura*fxScale(levelOf(i))*
      (charging?(.45+FLICK.power/100*1.15):G.phase==="aim"?.22:1);
    if(REDUCED)rate*=.35;
    pen.auraAcc+=rate*dt;
@@ -4115,7 +4131,7 @@ function updateAura(dt){
     else if(au.s==="sand"){grav=230}
     else if(au.k==="water"||au.k==="frost"||au.k==="crystal")grav=170;
     else if(au.k==="petal"||au.k==="leaf"||au.s==="heart"||au.s==="note"){vx+=(Math.random()-.5)*70;grav=45}
-    spawnParticle(px,py,vx,vy,(.3+Math.random()*.32)*lifeMul,(2.9+Math.random()*3.3)*(.7+pow01*.5)*sizeMul,
+    spawnParticle(px,py,vx,vy,(.3+Math.random()*.32)*lifeMul,(2.4+Math.random()*2.7)*(.7+pow01*.5)*sizeMul,
      au.k==="rainbow"?(pal.rainbow||pal.c)[Math.floor(Math.random()*6)]:pal.c[Math.floor(Math.random()*3)],
      au.s,grav);
     if(au.s==="streak"&&G.particles.length)
@@ -4340,12 +4356,12 @@ function stepPhysics(dt){
  /* trails + scratches */
  for(i=0;i<2;i++){p=G.pens[i];var spd=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
   if(spd>270&&!p.falling){p.trail.push({x:p.x,y:p.y,a:p.a,life:.28});if(p.trail.length>13)p.trail.shift();
-   if(Math.random()<.35&&G.scratches.length<60)G.scratches.push({x1:p.x,y1:p.y+8,x2:p.x-p.vx*.035,y2:p.y+8-p.vy*.035,life:2.4});
+   if(Math.random()<.25&&G.scratches.length<44)G.scratches.push({x1:p.x,y1:p.y+8,x2:p.x-p.vx*.035,y2:p.y+8-p.vy*.035,life:2.4});
    var at=G.activeType[i];
-   if(at==="fire"||at==="dragon")spawnParticle(p.x-p.vx/spd*46,p.y-p.vy/spd*46,-p.vx*.18+(Math.random()-.5)*60,-40-Math.random()*70,.4,7,Math.random()<.5?"#ff7043":"#ffd54f","flame",-160);
-   else if(at==="ice")spawnParticle(p.x,p.y+8,(Math.random()-.5)*70,-20,.5,5,"#b3e5fc","crystal",120);
-   else if(at==="rainbow")spawnParticle(p.x,p.y,(Math.random()-.5)*50,(Math.random()-.5)*50,.45,6,["#ef5350","#ffee58","#42a5f5","#ab47bc"][Math.floor(Math.random()*4)],"star",0);
-   else if(spd>430&&Math.random()<.5)spawnParticle(p.x,p.y+9,-p.vx*.1,-25,.4,4,"rgba(215,204,200,.9)","dot",60);
+   if(at==="fire"||at==="dragon")spawnParticle(p.x-p.vx/spd*46,p.y-p.vy/spd*46,-p.vx*.18+(Math.random()-.5)*60,-40-Math.random()*70,.4,5.5,Math.random()<.5?"#ff7043":"#ffd54f","flame",-160);
+   else if(at==="ice")spawnParticle(p.x,p.y+8,(Math.random()-.5)*70,-20,.5,4,"#b3e5fc","crystal",120);
+   else if(at==="rainbow")spawnParticle(p.x,p.y,(Math.random()-.5)*50,(Math.random()-.5)*50,.45,4.8,["#ef5350","#ffee58","#42a5f5","#ab47bc"][Math.floor(Math.random()*4)],"star",0);
+   else if(spd>430&&Math.random()<.38)spawnParticle(p.x,p.y+9,-p.vx*.1,-25,.4,3.2,"rgba(215,204,200,.9)","dot",60);
   }
   for(var ti=p.trail.length-1;ti>=0;ti--){p.trail[ti].life-=dt;if(p.trail[ti].life<=0)p.trail.splice(ti,1)}
  }
@@ -4975,7 +4991,7 @@ function render(){
   /* turn marker: two elemental chevrons beside the pen (no ring/circle),
      contrast-outlined so they read on any board */
   ctx.save();ctx.translate(pen.x,pen.y);ctx.rotate(pen.a);
-  ctx.fillStyle=hexA(acT[0],.82+Math.sin(G.time*5)*.18);
+  ctx.fillStyle=hexA(acT[0],.68+Math.sin(G.time*5)*.14);
   ctx.strokeStyle=hexA(palT.rim,.65);ctx.lineWidth=3;ctx.lineJoin="round";
   [-1,1].forEach(function(side){
    var cy=side*34*pulse;
@@ -4991,9 +5007,9 @@ function render(){
    var backA=aim+Math.PI,bdx=Math.cos(backA),bdy=Math.sin(backA);
    var lvT=levelOf(tp),fxT=fxScale(lvT);
    var rpT=ribbonParams(sigT);
-   var rlen=(42+pow*1.65)*(precision?1.12:1)*(.82+lvT*.04)*rpT.backMul;
-   var rwid=(7+pow*.2)*(.8+lvT*.045)*rpT.widMul;   /* slim stream, pen stays visible */
-   var wild=REDUCED?.2:.45+pow01*.85;              /* wave violence with power */
+   var rlen=(36+pow*1.38)*(precision?1.12:1)*(.82+lvT*.04)*rpT.backMul;
+   var rwid=(5.8+pow*.16)*(.8+lvT*.045)*rpT.widMul;   /* slim stream, pen stays visible */
+   var wild=REDUCED?.2:.38+pow01*.68;              /* wave violence with power */
    /* contrast rim under the charge ribbon, then all six layers at
       every level — pull power + level + fight focus scale alpha */
    var rlayers=[{w:2.05,a:palT.lum<.30?.10:.18,raw:1,c:palT.rim},
@@ -5024,9 +5040,9 @@ function render(){
       each over a contrast under-stroke */
    for(var stI=0;stI<(lvT>=8?4:3);stI++){
     for(var passT=0;passT<2;passT++){
-     ctx.strokeStyle=passT?hexA(stI===1?"#ffffff":acT[1],.36+pow01*.44)
-      :hexA(palT.rim,.26);
-     ctx.lineWidth=(2+pow01*1.8-stI*.5)+(passT?0:3.4);
+     ctx.strokeStyle=passT?hexA(stI===1?"#ffffff":acT[1],.30+pow01*.36)
+      :hexA(palT.rim,.21);
+     ctx.lineWidth=(1.7+pow01*1.4-stI*.4)+(passT?0:2.7);
      ctx.beginPath();
      for(var sq=0;sq<=14;sq++){var su=sq/14;
       var sw=Math.sin(G.time*(16+pow01*20)-su*12+stI*2.4)*(4+10*pow01)*su+(stI-1)*(5+pow01*10)*su;
@@ -5036,7 +5052,7 @@ function render(){
    }
    /* signature shards streaming back along both ribbon edges */
    if(QUALITY.level>0){
-    var shN=lvT>=8?7:6;
+    var shN=lvT>=8?6:5;
     for(var shI=0;shI<shN;shI++){
      var shu=((G.time*(.55+pow01*.9)+shI/shN)%1);
      var shSide=shI%2?1:-1;
@@ -5044,24 +5060,24 @@ function render(){
       +Math.sin(G.time*13-shu*10+shI*2.2)*6*wild*shu;
      var shx=gx+bdx*rlen*shu-bdy*shOff,shy=gy+bdy*rlen*shu+bdx*shOff;
      ctx.save();ctx.translate(shx,shy);
-     drawAuraShard(ctx,auT.s,(3.6+pow01*2.6)*fxT*(1-shu*.4),
+     drawAuraShard(ctx,auT.s,(3+pow01*2.1)*fxT*(1-shu*.4),
       auT.k==="rainbow"?rainbowCols[shI%6]:acT[shI%3],
       backA+1.57+(REDUCED?0:G.time*4*(sigT?sigT.orbitDir:1)),
-      (.35+pow01*.6)*(1-shu*.55));
+      (.30+pow01*.48)*(1-shu*.55));
      ctx.restore();
     }
    }
    /* grab-point shard: the pen's own element shape where the finger
       holds, over a bigger contrast shard so the grab point reads */
    ctx.save();ctx.translate(gx,gy);
-   var gs=7+pow01*6+Math.sin(G.time*(sigT?sigT.pulse*3.4:10))*1.4;
-   drawAuraShard(ctx,auT.s,gs*1.45,palT.rim,aim+1.57,.55);
-   drawAuraShard(ctx,auT.s,gs,acT[1],aim+1.57,.98);
+   var gs=6+pow01*5+Math.sin(G.time*(sigT?sigT.pulse*3.4:10))*1.2;
+   drawAuraShard(ctx,auT.s,gs*1.45,palT.rim,aim+1.57,.45);
+   drawAuraShard(ctx,auT.s,gs,acT[1],aim+1.57,.85);
    ctx.restore();
    ctx.restore();
   }
   /* ---- direction chevrons streaming forward from the pen ---- */
-  var chN=charging?3+Math.round(pow01*5*fxScale(levelOf(tp))):3;
+  var chN=charging?3+Math.round(pow01*4*fxScale(levelOf(tp))):3;
   var chSpan=(charging?86+pow*1.5:120)*(precision?1.5:1);
   var chSpeed=charging?150+pow*3.4:95;
   ctx.save();
@@ -5069,9 +5085,9 @@ function render(){
    var cu=((G.time*chSpeed+ci*(chSpan/chN))%chSpan)/chSpan;
    var cd=80+cu*chSpan;
    var chx=pen.x+Math.cos(aim)*cd,chy=pen.y+Math.sin(aim)*cd;
-   var cs=(charging?9+pow01*6:9)*(1-cu*.35);
+   var cs=(charging?8+pow01*5:8)*(1-cu*.35);
    ctx.save();ctx.translate(chx,chy);ctx.rotate(aim);
-   ctx.globalAlpha=(charging?.92:.55)*(1-cu*.7);
+   ctx.globalAlpha=(charging?.78:.46)*(1-cu*.7);
    ctx.fillStyle=auT.k==="rainbow"?rainbowCols[ci%6]:acT[ci%2];
    ctx.strokeStyle=hexA(palT.rim,.75);ctx.lineWidth=3;ctx.lineJoin="round";
    ctx.beginPath();
@@ -5113,8 +5129,8 @@ function render(){
   if(danger>0&&G.phase!=="aim"){
    /* edge-danger corner brackets around the pen (no ring) */
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
-   ctx.globalAlpha=danger*(.6+Math.sin(G.time*11)*.35);
-   ctx.strokeStyle="#ff1744";ctx.lineWidth=5;ctx.lineCap="round";
+   ctx.globalAlpha=danger*(.5+Math.sin(G.time*11)*.28);
+   ctx.strokeStyle="#ff1744";ctx.lineWidth=4;ctx.lineCap="round";
    [[-80,-30,1,1],[80,-30,-1,1],[-80,30,1,-1],[80,30,-1,-1]].forEach(function(c){
     ctx.beginPath();ctx.moveTo(c[0]+c[2]*20,c[1]);ctx.lineTo(c[0],c[1]);
     ctx.lineTo(c[0],c[1]+c[3]*14);ctx.stroke();});
@@ -5145,7 +5161,7 @@ function render(){
   /* shield crescents at both ends of the pen (no bubble circle) */
   if(powerOf(i).t==="shield"&&!G.shieldUsed[i]&&(danger>0||G.phase==="aim"&&G.turn===i)){
    ctx.save();ctx.translate(drawX,drawY);ctx.rotate(drawA);
-   ctx.strokeStyle="rgba(105,240,174,.8)";ctx.lineWidth=4;ctx.lineCap="round";
+   ctx.strokeStyle="rgba(105,240,174,.66)";ctx.lineWidth=3.2;ctx.lineCap="round";
    ctx.beginPath();ctx.arc(64,0,36,-1.15,1.15);ctx.stroke();
    ctx.beginPath();ctx.arc(-64,0,36,Math.PI-1.15,Math.PI+1.15);ctx.stroke();
    ctx.restore();
@@ -6779,7 +6795,9 @@ window.__PF={G:G,NET:NET,SKINS:SKINS,ENVS:ENVS,AURA:AURA,BOARD_FX:BOARD_FX,start
  sShoot:sShoot,sHit:sHit,chargeSet:chargeSet,chargeStop:chargeStop,slideSet:slideSet,
  sndSig:sndSig,sndOfSide:sndOfSide,sAuraPreview:sAuraPreview,ELEMENT_SOUND:ELEMENT_SOUND,
  sfxState:function(){return{charge:!!chargeNodes,chargePow:chargePow,slide:!!slideNodes,
-  slideGain:slideGain,ctx:AC?AC.state:null,sound:save.sound}},
+  slideGain:slideGain,ctx:AC?AC.state:null,sound:save.sound,
+  master:SFX_MASTER?SFX_MASTER.gain.value:null,level:SFX_LEVEL}},
+ particleCap:particleCap,fxScale:fxScale,confettiFx:confettiFx,powerFx:powerFx,
  drawPenShape:drawPenShape,PEN_TYPE:PEN_TYPE,skinById:skinById,shapeOf:shapeOf,goStep:goStep,refreshHome:refreshHome,drawHero:drawHero,penPreview:penPreview,
  QUALITY:QUALITY,BOARD_FX:BOARD_FX,drawBoardAmbient:drawBoardAmbient,envById:envById,
  FIGHT:FIGHT,fightPalette:fightPalette,boardLum:boardLum,render:render,impactFx:impactFx,
